@@ -840,7 +840,7 @@
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Varnika Speciality Hospital//Appointments//EN", "BEGIN:VEVENT",
       `UID:${a.ref}@${SITE.domain}`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`,
       `SUMMARY:${SITE.name} — ${SITE.doctor.name.en}`,
-      `DESCRIPTION:Ref ${a.ref}. ${a.reason}. Please arrive 15 minutes early for vitals and tests; if late, you join the regular walk-in queue. Lab and X-ray open from ${fmtTime(SITE.labHours[0])}. Bring earlier X-rays and reports. Call ${SITE.phone} to change.`,
+      `DESCRIPTION:Ref ${a.ref}. ${a.reason}. Please arrive 15 minutes early for vitals and tests; if more than 15 minutes late, your turn becomes the time you arrive. Lab and X-ray open from ${fmtTime(SITE.labHours[0])}. Bring earlier X-rays and reports. Call ${SITE.phone} to change.`,
       `LOCATION:${SITE.address.en.replace(/,/g, "\\,")}`,
       "END:VEVENT", "END:VCALENDAR",
     ].join("\r\n");
