@@ -23,6 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=10">
   <link rel="stylesheet" href="css/fx.css?v=10">
+  <link rel="stylesheet" href="css/body3d.css?v=1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -137,6 +138,28 @@
       <a class="quick-tile blue reveal" data-tel href="tel:+919159998099"><span class="qi"><svg class="ic"><use href="#i-phone"/></svg></span><span><strong data-i18n="home.q2">Call us</strong><small data-site="phone">+91 91599 98099</small></span></a>
       <a class="quick-tile green reveal" data-wa="Hello Varnika Speciality Hospital, I have a query." href="https://wa.me/919159998099" target="_blank" rel="noopener"><span class="qi"><svg class="ic"><use href="#i-chat"/></svg></span><span><strong>WhatsApp</strong><small data-i18n="home.q3s">Send us a message</small></span></a>
       <a class="quick-tile red reveal" data-directions href="https://maps.app.goo.gl/VpykLbZAs5YMKypq6" target="_blank" rel="noopener"><span class="qi"><svg class="ic"><use href="#i-pin"/></svg></span><span><strong data-i18n="home.q4">Directions</strong><small data-i18n="home.q4s">Opp. Keeramangalam bus stand</small></span></a>
+    </section>
+
+    <!-- "Where does it hurt?": 3D skeleton (js/body3d.js). The body-part buttons work without 3D. -->
+    <section class="section body3d" id="where-it-hurts" aria-labelledby="b3-title">
+      <div class="container b3-grid">
+        <div class="b3-stage">
+          <img class="b3-still" src="img/skeleton-3d.webp?v=1" alt="" width="600" height="760" loading="lazy" decoding="async">
+          <div class="b3-dots"></div>
+          <div class="b3-load" hidden><span class="b3-spin" aria-hidden="true"></span><span data-i18n="b3.loading">Loading the 3D skeleton…</span> <b class="b3-pct"></b></div>
+          <button type="button" class="b3-offer btn btn-gold btn-sm" hidden data-i18n="b3.load3d">Show the 3D skeleton</button>
+          <p class="b3-hint" aria-hidden="true" data-i18n="b3.drag">Drag to turn · tap a glowing joint</p>
+          <button type="button" class="b3-reset" hidden data-i18n="b3.whole">↺ Whole body</button>
+        </div>
+        <div class="b3-panel">
+          <span class="kicker" data-i18n="b3.kicker">3D body map</span>
+          <h2 id="b3-title" data-i18n="b3.title">Where does it hurt?</h2>
+          <p class="b3-lead" data-i18n="b3.lead">Tap a glowing joint on the skeleton, or pick a body part below, to see what we treat there.</p>
+          <div class="b3-joints" role="group" aria-label="Body parts"></div>
+          <div class="b3-info" aria-live="polite" hidden></div>
+          <p class="b3-credit">3D bones: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+        </div>
+      </div>
     </section>
 
     <!-- Hospital news (the doctor's event posts; hidden until there is one) -->
@@ -261,5 +284,6 @@
   <script src="js/booking-api.js?v=10"></script>
   <script src="js/main.js?v=10"></script>
   <script src="js/fx.js?v=10"></script>
+  <script src="js/body3d.js?v=1"></script>
 </body>
 </html>
