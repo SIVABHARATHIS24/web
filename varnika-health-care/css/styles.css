@@ -711,3 +711,33 @@ body.admin { background: linear-gradient(180deg, var(--navy-ink) 0 180px, var(--
   body { color: #000; }
   .card { box-shadow: none; border: 0; padding: 0; }
 }
+
+/* Booking form: confirmations and reminders come on WhatsApp (opt-in notice) */
+.field .wa-consent { display: block; margin-top: 4px; font-size: .85rem; }
+
+/* Booking form: "Choose from nearby places" (colour = how far: green near, gold, purple far) */
+.place-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 9px 16px; border-radius: 999px; border: 2px solid var(--navy-3); background: var(--blue-soft); color: var(--navy); font: 600 .92rem var(--font); cursor: pointer; transition: background-color .2s ease, transform .2s ease; }
+.place-toggle:hover { background: #d9e8fc; transform: translateY(-1px); }
+.place-toggle[hidden] { display: none; }
+.place-toggle .pt-close, .place-toggle[aria-expanded="true"] .pt-open { display: none; }
+.place-toggle[aria-expanded="true"] .pt-close { display: inline; }
+.place-panel { margin-top: 10px; padding: 12px 14px; max-height: 320px; overflow-y: auto; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); animation: placeIn .25s ease; }
+.place-panel[hidden] { display: none; }
+@keyframes placeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.place-hint { margin: 0 0 8px; font-size: .85rem; }
+.place-none { margin: 4px 0; font-weight: 600; color: var(--navy); }
+.place-group + .place-group { margin-top: 12px; }
+.place-group h4 { margin: 0 0 6px; font: 700 .82rem var(--font); text-transform: uppercase; letter-spacing: .04em; }
+.place-group h4.band-0 { color: var(--navy-3); }
+.place-group h4.band-1 { color: var(--green); }
+.place-group h4.band-2 { color: var(--gold-ink); }
+.place-group h4.band-3 { color: #6b3fb5; }
+.place-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.place-chip { min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 2px solid; font: 600 .92rem var(--font); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.place-chip:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgb(14 42 92 / 12%); }
+.place-chip.band-0 { border-color: #a9c6ef; background: var(--blue-soft); color: var(--navy); }
+.place-chip.band-1 { border-color: #9fdcb9; background: var(--green-soft); color: #0d6b3a; }
+.place-chip.band-2 { border-color: #f1d27a; background: var(--gold-soft); color: var(--gold-ink); }
+.place-chip.band-3 { border-color: #cdb6f0; background: #f3edfc; color: #4f2c8c; }
+.place-chip[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--navy-3); }
+@media (prefers-reduced-motion: reduce) { .place-panel { animation: none; } .place-toggle, .place-chip { transition: none; } }

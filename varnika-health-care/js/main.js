@@ -408,6 +408,7 @@
     required: (v) => v.trim().length > 0,
     phone: (v) => /^(\+?91[\s-]?|0)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, "")),
     age: (v) => v !== "" && +v >= 0 && +v <= 120,
+    place: (v) => /\p{L}{2}/u.test(v),
   };
   function validateFields(fields) {
     let first = null;
@@ -587,6 +588,7 @@
         [t("rTime"), fmtTime(state.time)],
         [t("rPatient"), `${data.name}, ${t("yrs", { n: data.age })}, ${genderLabel(data.gender)}`],
         [t("rMobile"), data.phone],
+        [t("rPlace"), (data.address || "").trim()],
         ...(data.notes ? [[t("rDetails"), data.notes]] : []),
       ];
       $("#review").innerHTML = `<tbody>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${escapeHtml(v)}</td></tr>`).join("")}</tbody>`;
@@ -646,13 +648,97 @@
     });
     form.addEventListener("submit", (e) => { e.preventDefault(); next.click(); });
 
+    // Village / town: names from the hospital's own place list while typing, so the spelling
+    // matches and the OPD software can show how many km the patient travels.
+    const placeInput = $("#p-address");
+    const placeList = $("#place-list");
+    let placeTimer = 0;
+    let placeAsked = "";
+    if (placeInput && placeList && api && api.places) {
+      placeInput.addEventListener("input", () => {
+        clearTimeout(placeTimer);
+        const text = placeInput.value.trim();
+        if (!useOnline() || text.length < 2 || text === placeAsked) return;
+        placeTimer = setTimeout(() => {
+          placeAsked = text;
+          api.places(text).then((names) => {
+            if (placeInput.value.trim() !== text || !Array.isArray(names)) return;
+            placeList.innerHTML = names.filter((n) => n !== text).map((n) => `<option value="${escapeHtml(n)}"></option>`).join("");
+          }).catch(() => { /* typing still works without suggestions */ });
+        }, 250);
+      });
+    }
+
+    // "Choose from nearby places": a list to tap instead of typing, nearest first, in three
+    // groups by the doctor's own km limits (colour = how far). Typing narrows the list.
+    const placeToggle = $("#place-toggle");
+    const placePanel = $("#place-panel");
+    if (placeInput && placeToggle && placePanel && api && api.nearby) {
+      let nearby = null; // null = not asked, "loading", "failed" or the answer
+      let matchAsked = "";
+      let matches = [];
+      const fold = (v) => String(v).toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, "");
+      const chip = (name, band) => `<button type="button" class="place-chip band-${band}" data-place="${escapeHtml(name)}" aria-pressed="${String(fold(name) === fold(placeInput.value))}">${escapeHtml(name)}</button>`;
+      const group = (title, names, band) => (names.length ? `<div class="place-group"><h4 class="band-${band}">${escapeHtml(title)}</h4><div class="place-chips">${names.map((n) => chip(n, band)).join("")}</div></div>` : "");
+      const drawPlaces = () => {
+        if (placePanel.hidden) return;
+        if (nearby === "loading") { placePanel.innerHTML = `<p class="muted">${escapeHtml(t("placeLoading"))}</p>`; return; }
+        if (nearby === "failed" || !nearby) { placePanel.innerHTML = `<p class="muted">${escapeHtml(t("placeFail"))}</p>`; return; }
+        const k = fold(placeInput.value);
+        // Typed 2+ letters: the whole place list's matches first, then the nearby names that fit.
+        const found = k.length >= 2 ? matches : [];
+        const pick = (list) => (Array.isArray(list) ? list : []).filter((n) => (!k || fold(n).includes(k)) && !found.includes(n));
+        const fmt = (v) => String(Math.round(Number(v) * 10) / 10);
+        let html = group(t("placeMatch"), found, 0) + group(t("placeNear", { b: fmt(nearby.farKm) }), pick(nearby.near), 1)
+          + group(t("placeMid", { a: fmt(nearby.farKm), b: fmt(nearby.veryFarKm) }), pick(nearby.mid), 2)
+          + group(t("placeFar", { a: fmt(nearby.veryFarKm) }), pick(nearby.far), 3);
+        placePanel.innerHTML = `<p class="muted place-hint">${escapeHtml(t("placeHint"))}</p>` + (html || `<p class="place-none">${escapeHtml(t("placeNone"))}</p>`);
+        // Ask the whole place list (all spellings, all distances) once per typed text.
+        const text = placeInput.value.trim();
+        if (text.length >= 2 && text !== matchAsked) {
+          matchAsked = text;
+          api.places(text).then((names) => {
+            if (placeInput.value.trim() !== text || !Array.isArray(names)) return;
+            matches = names;
+            drawPlaces();
+          }).catch(() => { /* the "not in the list" note stays */ });
+        }
+      };
+      const openPlaces = (open) => {
+        placePanel.hidden = !open;
+        placeToggle.setAttribute("aria-expanded", String(open));
+        drawPlaces();
+      };
+      // The button shows only once the list has loaded (online booking on, update 39 run).
+      siteOptions.then(() => {
+        if (!useOnline()) return;
+        nearby = "loading";
+        api.nearby().then((r) => {
+          const ok = r && typeof r === "object" && ["near", "mid", "far"].some((g) => Array.isArray(r[g]) && r[g].length);
+          nearby = ok ? r : "failed";
+          placeToggle.hidden = !ok;
+        }).catch(() => { nearby = "failed"; });
+      });
+      placeToggle.addEventListener("click", () => openPlaces(placePanel.hidden));
+      placeInput.addEventListener("input", () => { matches = []; drawPlaces(); });
+      placePanel.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-place]");
+        if (!b) return;
+        placeInput.value = b.dataset.place;
+        placeInput.dispatchEvent(new Event("input", { bubbles: true }));
+        openPlaces(false);
+        placeToggle.focus();
+      });
+      renderers.push(drawPlaces);
+    }
+
     const newRef = () => {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       const bytes = crypto.getRandomValues(new Uint8Array(6));
       return "VHC-" + Array.from(bytes, (b) => chars[b % chars.length]).join("");
     };
     // Which wizard step / field to send the patient back to for each service error.
-    const FIELD_ERRORS = { bad_name: "p-name", bad_phone: "p-phone", bad_age: "p-age", bad_gender: null, bad_notes: "p-notes" };
+    const FIELD_ERRORS = { bad_name: "p-name", bad_phone: "p-phone", bad_age: "p-age", bad_gender: null, bad_notes: "p-notes", bad_address: "p-address" };
     const SLOT_ERRORS = ["bad_date", "bad_time", "slot_past", "slot_full", "day_full", "queue_ahead", "day_closed"];
     let sending = false;
     let last = null; // the finished booking, so the success screen can be re-drawn in the other language
@@ -670,6 +756,7 @@
         ref: appt.ref, reason: appt.reason, preferred_date: appt.date, preferred_time: appt.time,
         patient_name: appt.name, phone: data.phone, age: parseInt(data.age, 10), gender: data.gender,
         notes: (data.notes || "").trim() || null,
+        address: (data.address || "").trim().replace(/\s+/g, " "),
       });
       let r = null;
       try {
@@ -710,7 +797,7 @@
     // sent = the hospital's OPD software has the request; otherwise the patient sends it on WhatsApp.
     function finish(appt, data, sent) {
       const all = store.get("vhc-appointments", []);
-      all.push({ ...appt, sent, phone: data.phone, data: { age: data.age, gender: data.gender, notes: data.notes || "" } });
+      all.push({ ...appt, sent, phone: data.phone, data: { age: data.age, gender: data.gender, notes: data.notes || "", address: data.address || "" } });
       store.set("vhc-appointments", all);
       last = { appt, data, sent };
       drawSuccess();
@@ -722,7 +809,7 @@
     function drawSuccess() {
       if (!last) return;
       const { appt, data, sent } = last;
-      const msg = `Hello ${SITE.name}, I would like an appointment.\n\nRef: ${appt.ref}\nPatient: ${appt.name} (${data.age} yrs, ${data.gender})\nMobile: ${data.phone}\nReason: ${appt.reason}\nPreferred: ${prettyDateEn(appt.date)} at ${fmtTime(appt.time)}${data.notes ? "\nDetails: " + data.notes : ""}`;
+      const msg = `Hello ${SITE.name}, I would like an appointment.\n\nRef: ${appt.ref}\nPatient: ${appt.name} (${data.age} yrs, ${data.gender})\nMobile: ${data.phone}${data.address ? "\nVillage / town: " + data.address : ""}\nReason: ${appt.reason}\nPreferred: ${prettyDateEn(appt.date)} at ${fmtTime(appt.time)}${data.notes ? "\nDetails: " + data.notes : ""}`;
       $("#success-title").textContent = sent ? t("titleSent") : t("titleReady");
       $("#success-sent").hidden = !sent;
       $("#success-unsent").hidden = sent;

@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=8">
+  <link rel="stylesheet" href="css/styles.css?v=9">
 </head>
 <body data-page="appointment">
   <a class="skip-link" href="#main" data-i18n="c.skip">Skip to content</a>
@@ -82,6 +82,18 @@
                   <label for="p-age"><span data-i18n="bk.age">Age</span> <span class="req">*</span></label>
                   <input class="input" id="p-age" name="age" type="number" min="0" max="120" inputmode="numeric" data-validate="age">
                   <span class="err" data-i18n="bk.ageErr">Enter an age between 0 and 120.</span>
+                </div>
+                <div class="field full">
+                  <label for="p-address"><span data-i18n="bk.address">Village / town</span> <span class="req">*</span></label>
+                  <input class="input" id="p-address" name="address" autocomplete="address-level2" maxlength="120" list="place-list" placeholder="e.g. Alangudi" data-i18n-placeholder="bk.addressPh" data-validate="required place">
+                  <datalist id="place-list"></datalist>
+                  <span class="err" data-i18n="bk.addressErr">Please enter your village or town.</span>
+                  <small class="muted" data-i18n="bk.addressWhy">So the doctor knows how far you travel to the hospital.</small>
+                  <button type="button" class="place-toggle" id="place-toggle" aria-expanded="false" aria-controls="place-panel" hidden>
+                    <span class="pt-open" data-i18n="bk.placeOpen">📋 Choose from nearby places</span>
+                    <span class="pt-close" data-i18n="bk.placeClose">✕ Close the list</span>
+                  </button>
+                  <div class="place-panel" id="place-panel" hidden></div>
                 </div>
                 <div class="field full">
                   <span class="label" data-i18n="bk.gender">Gender</span>
@@ -222,10 +234,10 @@
   </main>
 
   <div data-include="footer"></div>
-  <script src="js/data.js?v=8"></script>
-  <script src="js/i18n.js?v=8"></script>
-  <script src="js/vendor/qrcode.min.js?v=8"></script>
-  <script src="js/booking-api.js?v=8"></script>
-  <script src="js/main.js?v=8"></script>
+  <script src="js/data.js?v=9"></script>
+  <script src="js/i18n.js?v=9"></script>
+  <script src="js/vendor/qrcode.min.js?v=9"></script>
+  <script src="js/booking-api.js?v=9"></script>
+  <script src="js/main.js?v=9"></script>
 </body>
 </html>

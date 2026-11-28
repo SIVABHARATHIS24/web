@@ -23,7 +23,7 @@
         body: JSON.stringify(body || {}),
         signal: ctrl.signal,
       });
-      if (!res.ok) throw new Error(`Booking service ${res.status}`);
+      if (!res.ok) throw Object.assign(new Error(`Booking service ${res.status}`), { status: res.status });
       return await res.json();
     } finally {
       clearTimeout(timer);
@@ -36,7 +36,18 @@
     // ["17:30", "18:00"]: times on that date that can no longer be booked.
     takenSlots: (date) => rpc("website_taken_slots", { booking_date: date }),
     // { ok: true, ref, status, duplicate, fee, payment_status } or { ok: false, error, message }
-    book: (booking) => rpc("website_book_appointment", booking, 20000),
+    // The village (address) needs database update 38; before it is run, book without it.
+    book: (booking) => rpc("website_book_appointment", booking, 20000).catch((err) => {
+      if (err && err.status === 404 && "address" in booking) {
+        const { address, ...rest } = booking;
+        return rpc("website_book_appointment", { ...rest, notes: [rest.notes, address ? `Village: ${address}` : ""].filter(Boolean).join(" · ") || null }, 20000);
+      }
+      throw err;
+    }),
+    // Village names from the hospital's place list (update 38): ["Alangudi", "Alangadu"]
+    places: (text) => rpc("website_place_suggest", { p_text: text }, 6000),
+    // "Choose from nearby places" (update 39): { farKm, veryFarKm, near: [..], mid: [..], far: [..] }
+    nearby: () => rpc("website_places_nearby", {}, 10000),
     // The patient paid the OPD fee by UPI: { ok: true, payment_status } or { ok: false, error, message }
     submitPayment: (ref, phone, utr) => rpc("website_submit_payment", { ref, phone, utr }, 20000),
     // The doctor's posts (update 23): [{ id, kind, title, title_ta, body, body_ta, photos, video_id, date, popup, pinned }]
