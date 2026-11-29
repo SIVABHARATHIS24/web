@@ -172,7 +172,7 @@
           </div>
           <div class="footer-bottom">
             <span>© ${new Date().getFullYear()} ${SITE.name} · ${SITE.domain}</span>
-            <span>${t("notEmergency")}</span>
+            <span>${t("notEmergency")} · <a href="privacy.html">${t("privacy")}</a></span>
           </div>
         </div>
       </footer>
