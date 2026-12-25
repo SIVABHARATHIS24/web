@@ -31,6 +31,14 @@
 .v-birds { animation: v-birds 38s linear infinite; }
 @keyframes v-birds { from { transform: translate(-900px, -30px); } to { transform: translate(1100px, -130px); } }
 .v-palm { animation: v-sway 5.5s ease-in-out infinite alternate; } .v-palm.b { animation-duration: 6.8s; animation-delay: -3s; }
+.v-tree { animation: v-sway 6.2s ease-in-out infinite alternate; } .v-tree.b { animation-duration: 7.6s; animation-delay: -4s; }
+/* the cow walks a little, stops, eats, walks back */
+.v-cow { animation: v-cow 24s ease-in-out infinite; } .v-cow.d { animation-delay: -1s; }
+@keyframes v-cow { 0%, 20% { transform: translateX(0); } 45%, 70% { transform: translateX(74px); } 95%, 100% { transform: translateX(0); } }
+.v-cow .v-leg { animation: v-hoof 24s linear infinite; } .v-cow .v-leg.b { animation-name: v-hoof2; } .v-cow.d .v-leg { animation-delay: -1s; }
+@keyframes v-hoof { 0%, 20%, 45%, 70%, 95%, 100% { transform: none; } 23%, 29%, 35%, 41%, 74%, 80%, 86%, 92% { transform: rotate(13deg); } 26%, 32%, 38%, 77%, 83%, 89% { transform: rotate(-13deg); } }
+@keyframes v-hoof2 { 0%, 20%, 45%, 70%, 95%, 100% { transform: none; } 23%, 29%, 35%, 41%, 74%, 80%, 86%, 92% { transform: rotate(-13deg); } 26%, 32%, 38%, 77%, 83%, 89% { transform: rotate(13deg); } }
+.v-walk.old { animation-duration: 52s; } .v-walk.old .v-leg { animation-duration: 1.7s; }
 @keyframes v-sway { from { transform: rotate(-1.3deg); } to { transform: rotate(1.7deg); } }
 .v-bus { animation: v-bus 26s linear infinite; }
 @keyframes v-bus { from { transform: translateX(-220px); } to { transform: translateX(1700px); } }
@@ -70,7 +78,7 @@
 .film-day .film-rail i { background: rgb(7 51 29 / 45%); } .film-day .film-rail [aria-current="true"] i { background: var(--lotus); box-shadow: none; }
 
 /* ---------- Other pages: the village along the top ---------- */
-.page-hero, .hero { color: #17402a; padding-bottom: 168px; background: url("../img/village-strip.svg?v=1") 50% 100% / auto 190px repeat-x, linear-gradient(180deg, #6fc8f2, #bfe9f9 55%, #e6f8f1); }
+.page-hero, .hero { color: #17402a; padding-bottom: 168px; background: url("../img/village-strip.svg?v=2") 50% 100% / auto 190px repeat-x, linear-gradient(180deg, #6fc8f2, #bfe9f9 55%, #e6f8f1); }
 .page-hero::before, .page-hero .fx-cube, .page-hero .fx-dots, .page-hero .fx-blob, .page-hero .fx-spine { display: none; }
 .page-hero h1 { color: #0b3f24; text-shadow: 0 1px 0 #fff, 0 0 22px rgb(255 255 255 / 80%); }
 .page-hero p { color: #17402a; font-weight: 500; text-shadow: 0 0 14px rgb(255 255 255 / 90%); }
