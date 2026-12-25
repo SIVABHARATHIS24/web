@@ -497,6 +497,8 @@
         if (o.fee > 0 && o.upi_id) Object.assign(upi, { fee: o.fee, id: o.upi_id, name: o.upi_name || SITE.name });
         renderMine();
         drawPayment();
+        if (state.step === 3) show();
+        syncStatus();
         $("#booking-closed").hidden = !service.closed;
         if (state.step === 1) renderDates();
       }).catch(() => { service.online = false; });
@@ -599,7 +601,7 @@
       panels.forEach((p, i) => p.classList.toggle("active", i === state.step));
       prog.forEach((el, i) => { el.classList.toggle("done", i < state.step); el.classList.toggle("current", i === state.step); });
       back.style.visibility = state.step === 0 ? "hidden" : "visible";
-      next.innerHTML = state.step === 3 ? `${icon("check")} ${t("confirm")}` : `${t("next")} ${icon("arrow")}`;
+      next.innerHTML = state.step === 3 ? `${icon("check")} ${useOnline() && upi.fee > 0 ? t("confirmPay", { fee: upi.fee }) : t("confirm")}` : `${t("next")} ${icon("arrow")}`;
       next.className = state.step === 3 ? "btn btn-gold" : "btn btn-navy";
       next.disabled = !canNext();
       nav.hidden = state.step === 4;
@@ -607,6 +609,9 @@
       if (state.step === 0) renderReasons();
       if (state.step === 1) renderDates();
       if (state.step === 3) renderReview();
+      const payFirst = $("#pay-first");
+      payFirst.hidden = !(useOnline() && upi.fee > 0);
+      if (!payFirst.hidden) $("span", payFirst).textContent = t("payFirst", { fee: upi.fee });
       renderSummary();
     }
     function scrollToTop() {
@@ -772,6 +777,8 @@
       if (r.ok) {
         appt.fee = r.fee || 0;
         appt.payStatus = r.payment_status || "none";
+        appt.status = r.status || "requested";
+        appt.holdUntil = r.hold_until || null;
         finish(appt, data, true);
         return;
       }
@@ -806,12 +813,60 @@
       scrollToTop();
       renderMine();
     }
+    // With an online fee, nothing is booked until the hospital has seen the money:
+    // "due" (not paid) -> "checking" (UTR sent) -> "ok" (confirmed). "none" = no fee.
+    function payState(a) {
+      if (!(a.fee > 0)) return "none";
+      if (a.payStatus === "verified" || a.status === "confirmed" || a.status === "registered") return "ok";
+      if (a.status === "cancelled") return "cancelled";
+      return a.payStatus === "submitted" ? "checking" : "due";
+    }
+    const holdOver = (a) => !!a.holdUntil && Date.parse(a.holdUntil) <= Date.now();
+    const clockTime = (iso) => { const d = new Date(iso); return fmtTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`); };
+
+    // Ask the hospital's software how this phone's bookings stand (update 41).
+    async function syncStatus(refs) {
+      if (!api || !api.status) return;
+      let changed = false;
+      for (const x of store.get("vhc-appointments", []).filter((a) => a.sent && a.fee > 0 && (!refs || refs.includes(a.ref)))) {
+        let r = null;
+        try { r = await api.status(x.ref, x.phone); } catch { return; }
+        if (!r || !r.ok) continue;
+        const now = { status: r.status, payStatus: r.payment_status, date: r.preferred_date, time: r.preferred_time, holdUntil: r.hold_until };
+        if (Object.keys(now).every((k) => (x[k] || null) === (now[k] || null))) continue;
+        changed = true;
+        store.set("vhc-appointments", store.get("vhc-appointments", []).map((a) => (a.ref === x.ref ? { ...a, ...now } : a)));
+        if (last && last.appt.ref === x.ref) Object.assign(last.appt, now);
+      }
+      if (changed) { renderMine(); drawSuccess(); }
+    }
+    let timerTicks = 0;
+    setInterval(() => {
+      if (document.hidden || !last || !last.sent || state.step !== 4) return;
+      const s = payState(last.appt);
+      if (s === "due") drawSuccess(); // the 15 minutes may have run out
+      if ((s === "due" || s === "checking") && ++timerTicks % 4 === 0) syncStatus([last.appt.ref]);
+    }, 5000);
+
     function drawSuccess() {
       if (!last) return;
       const { appt, data, sent } = last;
-      const msg = `Hello ${SITE.name}, I would like an appointment.\n\nRef: ${appt.ref}\nPatient: ${appt.name} (${data.age} yrs, ${data.gender})\nMobile: ${data.phone}${data.address ? "\nVillage / town: " + data.address : ""}\nReason: ${appt.reason}\nPreferred: ${prettyDateEn(appt.date)} at ${fmtTime(appt.time)}${data.notes ? "\nDetails: " + data.notes : ""}`;
-      $("#success-title").textContent = sent ? t("titleSent") : t("titleReady");
-      $("#success-sent").hidden = !sent;
+      const pay = sent ? payState(appt) : "none";
+      const booked = sent && (pay === "none" || pay === "ok");
+      const msg = `Hello ${SITE.name}, I would like an appointment.\n\nPatient: ${appt.name} (${data.age} yrs, ${data.gender})\nMobile: ${data.phone}${data.address ? "\nVillage / town: " + data.address : ""}\nReason: ${appt.reason}\nPreferred: ${prettyDateEn(appt.date)} at ${fmtTime(appt.time)}${data.notes ? "\nDetails: " + data.notes : ""}`;
+      const over = pay === "due" && holdOver(appt);
+      $("#success-title").textContent = !sent ? t("titleReady")
+        : pay === "due" ? t(over ? "titleOver" : "titleDue", { fee: appt.fee }) : t({ checking: "titleChecking", ok: "titleOk", cancelled: "titleCancelled" }[pay] || "titleSent");
+      root.querySelector(".success").dataset.state = sent ? pay : "unsent";
+      $("#success-tick use").setAttribute("href", booked ? "#i-check" : "#i-alert");
+      // No booking number (and no calendar entry or print) before it is a booking.
+      $("#success-ref-box").hidden = !booked;
+      $("#success-ics").hidden = $("#success-print").hidden = !booked;
+      $$(".visit-tips", root).forEach((el) => { el.hidden = sent && !booked; });
+      const note = $("#success-pay");
+      note.hidden = pay !== "due";
+      note.textContent = pay !== "due" ? "" : over ? t("holdOver") : appt.holdUntil ? t("holdUntil", { time: clockTime(appt.holdUntil) }) : t("holdPlain");
+      $("#success-sent").hidden = !(sent && pay === "none");
       $("#success-unsent").hidden = sent;
       $("#success-ref").textContent = appt.ref;
       $("#success-when").textContent = `${prettyDate(appt.date)} · ${fmtTime(appt.time)} · ${L(SITE.doctor.name)}`;
@@ -827,11 +882,15 @@
     const showPayError = (msg) => { payError.hidden = !msg; $("span", payError).textContent = msg || ""; };
     function drawPayment() {
       const a = last && last.sent ? last.appt : null;
-      const due = !!(a && a.fee > 0 && upi.id && (a.payStatus === "pending" || a.payStatus === "rejected"));
+      const due = !!(a && upi.id && payState(a) === "due");
       payBox.hidden = !due;
-      $("#pay-done").hidden = !(a && a.fee > 0 && (a.payStatus === "submitted" || a.payStatus === "verified"));
+      $("#pay-done").hidden = !(a && payState(a) === "checking");
       if (!due) return;
-      const link = `upi://pay?pa=${encodeURIComponent(upi.id)}&pn=${encodeURIComponent(upi.name)}&am=${a.fee}.00&cu=INR&tn=${encodeURIComponent("OPD " + a.ref)}`;
+      if (a.payStatus === "rejected" && payError.hidden) showPayError(t("payNotFound"));
+      // The time is no longer kept: do not take money for it, but someone who already paid can send the UTR.
+      $("#pay-step1").hidden = holdOver(a);
+      const phone = String(a.phone || last.data.phone || "").replace(/\D/g, "").slice(-10);
+      const link = `upi://pay?pa=${encodeURIComponent(upi.id)}&pn=${encodeURIComponent(upi.name)}&am=${a.fee}.00&cu=INR&tn=${encodeURIComponent("OPD " + phone)}`;
       $("#pay-amount").textContent = `₹${a.fee}`;
       $("#pay-upi").href = link;
       $("#pay-upi-id").textContent = upi.id;
@@ -862,8 +921,9 @@
       btn.disabled = sending = false;
       if (r && r.ok) {
         a.payStatus = r.payment_status || "submitted";
-        store.set("vhc-appointments", store.get("vhc-appointments", []).map((x) => (x.ref === a.ref ? { ...x, payStatus: a.payStatus } : x)));
-        drawPayment();
+        a.status = a.payStatus === "submitted" ? "requested" : a.status;
+        store.set("vhc-appointments", store.get("vhc-appointments", []).map((x) => (x.ref === a.ref ? { ...x, payStatus: a.payStatus, status: a.status } : x)));
+        drawSuccess();
         renderMine();
         $("#pay-done").scrollIntoView({ block: "nearest", behavior: "smooth" });
       } else if (r && r.error) {
@@ -886,11 +946,14 @@
       const todayKey = dateKey(new Date());
       const list = store.get("vhc-appointments", []).filter((a) => a.date >= todayKey).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
       $("#my-appts-box").hidden = !list.length;
-      const due = (a) => a.sent && a.fee > 0 && (a.payStatus === "pending" || a.payStatus === "rejected");
+      const due = (a) => a.sent && payState(a) === "due";
+      const canPay = (a) => due(a) && upi.id && !holdOver(a);
+      const ref = (a) => (a.sent && ["none", "ok"].includes(payState(a)) ? ` · ${escapeHtml(a.ref)}` : "");
+      const tag = (a) => (!a.sent ? "" : t({ none: "sentTag", due: "payDue", checking: "payChecking", ok: "payOk", cancelled: "payCancelled" }[payState(a)]));
       wrap.innerHTML = list.map((a) => `<div class="appt-row${a.sent ? " sent" : ""}${due(a) ? " due" : ""}">
-        <div class="info"><strong>${prettyDate(a.date)} · ${fmtTime(a.time)}</strong><small>${escapeHtml(a.name)} · ${escapeHtml(a.reason)} · ${escapeHtml(a.ref)}${a.sent ? t("sentTag") : ""}${a.fee > 0 ? t(due(a) ? "payDue" : "paySent") : ""}</small>
-          ${due(a) && upi.id ? `<button class="btn btn-gold btn-sm pay-again" type="button" data-pay="${escapeHtml(a.ref)}">${t("payNow", { fee: a.fee })}</button>` : ""}</div>
-        <button class="icon-btn" type="button" data-cancel="${escapeHtml(a.ref)}" aria-label="${t("remove")} ${escapeHtml(a.ref)}">${icon("trash")}</button>
+        <div class="info"><strong>${prettyDate(a.date)} · ${fmtTime(a.time)}</strong><small>${escapeHtml(a.name)} · ${escapeHtml(a.reason)}${ref(a)}${tag(a)}</small>
+          ${due(a) && upi.id ? `<button class="btn btn-gold btn-sm pay-again" type="button" data-pay="${escapeHtml(a.ref)}">${canPay(a) ? t("payNow", { fee: a.fee }) : t("paySendUtr")}</button>` : ""}</div>
+        <button class="icon-btn" type="button" data-cancel="${escapeHtml(a.ref)}" aria-label="${t("remove")} ${escapeHtml(a.name)}">${icon("trash")}</button>
       </div>`).join("");
     }
     $("#my-appts").addEventListener("click", (e) => {
