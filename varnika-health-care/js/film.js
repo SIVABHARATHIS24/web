@@ -87,6 +87,7 @@
       chapters.forEach((c, k) => c.classList.toggle("on", k === i));
       film.style.setProperty("--c", SHOW[i - 1] ? SHOW[i - 1].hex : i ? "#6d5cff" : "#2f7df0");
       word.classList.toggle("on", !!SHOW[i - 1]);
+      document.documentElement.classList.toggle("film-first", i === 0);
       more.hidden = i > 0;
       more.style.display = i > 0 ? "none" : "";
       mark();
