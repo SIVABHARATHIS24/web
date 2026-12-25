@@ -21,9 +21,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=13">
-  <link rel="stylesheet" href="css/fx.css?v=13">
-  <link rel="stylesheet" href="css/body3d.css?v=1">
+<<<<<<< HEAD
+  <link rel="stylesheet" href="css/styles.css?v=16">
+  <link rel="stylesheet" href="css/fx.css?v=16">
+=======
+  <link rel="stylesheet" href="css/styles.css?v=16">
+  <link rel="stylesheet" href="css/fx.css?v=16">
+>>>>>>> 34abe30 (Website preview: opening film with the 3D skeleton; Tamil menu and hours card no longer overflow)
+  <link rel="stylesheet" href="css/body3d.css?v=16">
+  <link rel="stylesheet" href="css/film.css?v=16">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -89,32 +95,33 @@
   <div data-include="header"></div>
 
   <main id="main">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-bg" aria-hidden="true">
-        <span class="float f1">✚</span><span class="float f2">✚</span><span class="float f3">✚</span>
-        <svg class="float f4" viewBox="0 0 24 24"><use href="#i-bone"/></svg>
-        <svg class="float f5" viewBox="0 0 24 24"><use href="#i-bone"/></svg>
-      </div>
-      <div class="container hero-grid">
-        <div class="hero-copy">
+    <!-- Opening film (css/film.css, js/film.js): the 3D skeleton flies from joint to joint on scroll -->
+    <section class="film" id="film">
+      <div class="film-track"><div class="film-pin">
+        <div class="film-bg" aria-hidden="true"><i class="g1"></i><i class="g2"></i><div class="film-floor"></div></div>
+        <p class="film-word" aria-hidden="true"></p>
+        <div class="film-stage"></div>
+        <div class="film-chapter film-open"><div class="container"><div class="film-copy">
           <span class="status-pill" data-open-status></span>
           <p class="eyebrow" data-i18n="home.eyebrow">Orthopaedic care in Keeramangalam</p>
           <h1><span data-i18n="home.h1a">Strong bones.</span> <span class="gold" data-i18n="home.h1b">Pain-free life.</span></h1>
-          <p class="hero-lead" data-i18n="home.lead">Treatment for bones, joints, spine and injuries, for children and adults. Consultation, X-ray, ECG and lab tests are all under one roof. When an operation is needed, the doctor does it at a nearby hospital.</p>
+          <p class="film-lead" data-i18n="home.lead">Treatment for bones, joints, spine and injuries, for children and adults. Consultation, X-ray, ECG and lab tests are all under one roof. When an operation is needed, the doctor does it at a nearby hospital.</p>
           <div class="hero-ctas">
             <a class="btn btn-gold btn-lg pulse" href="appointment.html"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> <span data-i18n="c.book">Book appointment</span></a>
             <a class="btn btn-outline-light btn-lg" data-tel href="tel:+919159998099"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg> <span data-i18n="c.callNow">Call now</span></a>
           </div>
-          <ul class="hero-points">
+        </div></div></div>
+        <div class="film-chapter film-doctor"><div class="container film-last">
+          <div class="film-copy">
+            <h2 data-i18n="home.facTitle">Everything for your bones, in one visit</h2>
+            <ul class="hero-points">
             <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="home.p1">Lab 7 days · Doctor Mon – Sat</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="home.p4">Lab from 8 AM</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="home.p2">X-ray, ECG &amp; lab here</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="home.p3">Children &amp; adults</span></li>
           </ul>
-        </div>
-
-        <div class="doctor-card hero-doctor">
+          </div>
+          <div class="doctor-card">
           <div class="doctor-ribbon" data-i18n="c.yourDoctor">Your doctor</div>
           <div class="photo" data-photo>SS</div>
           <h2 data-doctor="name">Dr. S. SIVABHARATHI</h2>
@@ -128,21 +135,21 @@
             <a class="btn btn-navy btn-sm" href="appointment.html" data-i18n="c.bookShort">Book now</a>
           </div>
         </div>
-      </div>
-      <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c240 50 480 50 720 20s480-60 720-10v40H0z"/></svg>
-    </section>
+        </div></div>
+      </div></div>
 
-    <!-- Quick actions -->
     <section class="quick container" aria-label="Quick actions">
       <a class="quick-tile gold reveal" href="appointment.html"><span class="qi"><svg class="ic"><use href="#i-calendar"/></svg></span><span><strong data-i18n="home.q1">Book online</strong><small data-i18n="home.q1s">Pick a time in 1 minute</small></span></a>
       <a class="quick-tile blue reveal" data-tel href="tel:+919159998099"><span class="qi"><svg class="ic"><use href="#i-phone"/></svg></span><span><strong data-i18n="home.q2">Call us</strong><small data-site="phone">+91 91599 98099</small></span></a>
       <a class="quick-tile green reveal" data-wa="Hello Varnika Speciality Hospital, I have a query." href="https://wa.me/919159998099" target="_blank" rel="noopener"><span class="qi"><svg class="ic"><use href="#i-chat"/></svg></span><span><strong>WhatsApp</strong><small data-i18n="home.q3s">Send us a message</small></span></a>
       <a class="quick-tile red reveal" data-directions href="https://maps.app.goo.gl/VpykLbZAs5YMKypq6" target="_blank" rel="noopener"><span class="qi"><svg class="ic"><use href="#i-pin"/></svg></span><span><strong data-i18n="home.q4">Directions</strong><small data-i18n="home.q4s">Opp. Keeramangalam bus stand</small></span></a>
     </section>
+    </section>
 
     <!-- "Where does it hurt?": 3D skeleton (js/body3d.js). The body-part buttons work without 3D. -->
     <section class="section body3d" id="where-it-hurts" aria-labelledby="b3-title">
       <div class="container b3-grid">
+        <div class="b3-home">
         <div class="b3-stage">
           <img class="b3-still" src="img/skeleton-3d.webp?v=1" alt="" width="600" height="760" loading="lazy" decoding="async">
           <div class="b3-dots"></div>
@@ -150,6 +157,7 @@
           <button type="button" class="b3-offer btn btn-gold btn-sm" hidden data-i18n="b3.load3d">Show the 3D skeleton</button>
           <p class="b3-hint" aria-hidden="true" data-i18n="b3.drag">Drag to turn · tap a glowing joint</p>
           <button type="button" class="b3-reset" hidden data-i18n="b3.whole">↺ Whole body</button>
+        </div>
         </div>
         <div class="b3-panel">
           <span class="kicker" data-i18n="b3.kicker">3D body map</span>
@@ -279,11 +287,21 @@
   </main>
 
   <div data-include="footer"></div>
-  <script src="js/data.js?v=13"></script>
-  <script src="js/i18n.js?v=13"></script>
-  <script src="js/booking-api.js?v=13"></script>
-  <script src="js/main.js?v=13"></script>
-  <script src="js/fx.js?v=13"></script>
-  <script src="js/body3d.js?v=1"></script>
+<<<<<<< HEAD
+  <script src="js/data.js?v=16"></script>
+  <script src="js/i18n.js?v=16"></script>
+  <script src="js/booking-api.js?v=16"></script>
+  <script src="js/main.js?v=16"></script>
+  <script src="js/fx.js?v=16"></script>
+  <script src="js/body3d.js?v=16"></script>
+=======
+  <script src="js/data.js?v=16"></script>
+  <script src="js/i18n.js?v=16"></script>
+  <script src="js/booking-api.js?v=16"></script>
+  <script src="js/main.js?v=16"></script>
+  <script src="js/fx.js?v=16"></script>
+  <script src="js/body3d.js?v=16"></script>
+  <script src="js/film.js?v=16"></script>
+>>>>>>> 34abe30 (Website preview: opening film with the 3D skeleton; Tamil menu and hours card no longer overflow)
 </body>
 </html>

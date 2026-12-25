@@ -1,0 +1,120 @@
+/* Varnika - the opening film on the home page (index.html, js/film.js).
+   One pinned dark screen; scrolling flies the 3D skeleton from joint to joint and ends on the
+   doctor's card. Without script, or with "less motion", it is a plain opening section. */
+.film { position: relative; color: #e8eefc; background: linear-gradient(180deg, #040b1f, #081a40 60%, #061330); padding-bottom: 56px; --c: #2f7df0; }
+.film-pin { position: relative; overflow: hidden; isolation: isolate; }
+.film-on .film-track { height: calc(5 * 78vh + 100vh); }
+.film-on .film-pin { position: sticky; top: calc(var(--header-h) + 3px); height: calc(100vh - var(--header-h) - 3px); height: calc(100svh - var(--header-h) - 3px); }
+
+/* ---- Light: the colour of the joint on screen */
+.film-bg { position: absolute; inset: 0; z-index: -2; }
+.film-bg i { position: absolute; border-radius: 50%; filter: blur(70px); transition: background 1.2s; }
+.film-bg .g1 { width: 58vw; height: 58vw; right: -8vw; top: -12vw; background: color-mix(in srgb, var(--c) 34%, transparent); animation: film-drift 16s ease-in-out infinite alternate; }
+.film-bg .g2 { width: 44vw; height: 44vw; left: -14vw; bottom: -20vw; background: rgb(47 109 230 / 34%); animation: film-drift 20s ease-in-out infinite alternate-reverse; }
+@keyframes film-drift { to { transform: translate(5vw, 4vw) scale(1.12); } }
+.film-floor {
+  position: absolute; left: -30%; right: -30%; bottom: -6%; height: 42%;
+  background: repeating-linear-gradient(90deg, rgb(255 197 61 / 26%) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgb(90 168 255 / 32%) 0 1px, transparent 1px 64px);
+  transform: perspective(460px) rotateX(66deg) ; transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, #000, transparent 90%); background-position: 0 var(--floor, 0px);
+}
+/* the joint's name, huge, behind the bones */
+.film-word {
+  position: absolute; z-index: -1; left: 0; right: 0; padding-right: 2vw; text-align: right; top: 50%; margin: 0; white-space: nowrap; pointer-events: none;
+  direction: rtl; mask-image: linear-gradient(90deg, transparent 44%, #000 62%);
+  font: 700 clamp(6rem, 15vw, 16rem)/1 var(--font-head); letter-spacing: -.04em; color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--c) 60%, transparent);
+  transform: translate(calc((.5 - var(--in, .5)) * 9vw), -50%); opacity: 0; transition: opacity .6s;
+}
+.film-word.on { opacity: .5; }
+html[lang="ta"] .film-word { font-size: clamp(4.5rem, 12vw, 13rem); letter-spacing: 0; }
+
+/* ---- The skeleton's stage while it is in the film */
+.film-stage { position: absolute; right: 0; top: 0; bottom: 0; width: 58%; transition: opacity .5s; }
+.film-stage .b3-stage { height: 100%; border-radius: 0; background: none; box-shadow: none; pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 16%); }
+.film-stage .b3-stage::before, .film-stage .b3-stage::after, .film-stage .b3-dots, .film-stage .b3-hint, .film-stage .b3-reset { display: none; }
+.film-stage .b3-offer { pointer-events: auto; }
+.film-stage .b3-still { height: 88%; animation: film-float 7s ease-in-out infinite; }
+@keyframes film-float { 50% { transform: translate(-50%, -52%); } }
+
+/* ---- Chapters */
+.film-chapter { padding-block: 48px; }
+.film-on .film-chapter {
+  position: absolute; inset: 0; display: flex; align-items: center; padding-block: 24px; pointer-events: none;
+  visibility: hidden; opacity: 0; transition: opacity .35s, visibility 0s .35s;
+}
+.film-on .film-chapter.on { visibility: visible; opacity: 1; transition: opacity .5s .12s; }
+.film-chapter > .container { width: 100%; }
+.film-copy { max-width: 560px; }
+.film-on .film-chapter.on .film-copy, .film-on .film-chapter.on .doctor-card { pointer-events: auto; }
+.film-on .film-copy > * { transform: translateY(34px); opacity: 0; filter: blur(6px); transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .6s, filter .6s; }
+.film-on .on .film-copy > * { transform: none; opacity: 1; filter: none; transition-delay: calc(.1s + var(--i, 0) * .07s); }
+.film-copy > :nth-child(2) { --i: 1; } .film-copy > :nth-child(3) { --i: 2; } .film-copy > :nth-child(4) { --i: 3; } .film-copy > :nth-child(5) { --i: 4; } .film-copy > :nth-child(6) { --i: 5; }
+.film .eyebrow { color: #ffd36b; margin: 14px 0 8px; }
+.film h1, .film-copy h2 { color: #fff; font-size: clamp(2.7rem, 5.6vw, 5.1rem); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 20px; text-wrap: balance; }
+.film h1 > span { display: block; }
+.film h1 .gold { color: transparent; background: linear-gradient(95deg, #ffcd3c, #f5b301 40%, #fff1b8 55%, #ffcd3c 70%); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; animation: film-shine 7s linear infinite; padding-bottom: .08em; }
+@keyframes film-shine { to { background-position: -240% 0; } }
+html[lang="ta"] .film h1, html[lang="ta"] .film-copy h2 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.2; letter-spacing: 0; }
+.film-lead { font-size: 1.08rem; color: #cfdcf5; max-width: 34em; }
+.film .hero-ctas { margin: 26px 0 0; }
+.film .status-pill { background: rgb(23 163 90 / 20%); color: #b8f5d3; border-color: rgb(159 220 185 / 40%); }
+.film .status-pill.closed { background: rgb(214 58 58 / 22%); color: #ffd0d0; border-color: rgb(241 179 179 / 40%); }
+.film-copy h2 { font-size: clamp(2.6rem, 6vw, 5.4rem); }
+.film-num { font: 600 1rem/1 var(--font-head); color: color-mix(in srgb, var(--c) 55%, #fff); margin: 0 0 16px; display: flex; align-items: center; gap: 12px; }
+.film-num::after { content: ""; width: 72px; height: 2px; background: var(--c); box-shadow: 0 0 12px var(--c); }
+.film-list { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 0; }
+.film-list li { padding: 13px 0; font-size: 1.12rem; color: #fff; border-bottom: 1px solid rgb(255 255 255 / 15%); }
+.film-last { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+.film-last .film-copy h2 { font-size: clamp(2.2rem, 4.6vw, 4rem); }
+.film-last .hero-points { color: #eaf1ff; }
+.film .doctor-card { color: var(--ink); }
+.film .hero-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-weight: 600; }
+.film .hero-points li { display: flex; align-items: center; gap: 10px; }
+.film .hero-points .ic { width: 20px; height: 20px; color: var(--navy-ink); background: var(--gold); border-radius: 50%; padding: 4px; stroke-width: 3.2; }
+
+/* ---- Rail (jump to a part) and the scroll hint */
+.film-rail, .film-more { display: none; }
+.film-on .film-rail { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); z-index: 3; display: grid; gap: 2px; }
+.film-rail button { width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.film-rail i { width: 8px; height: 8px; border-radius: 8px; background: rgb(255 255 255 / 45%); transition: height .35s, background .35s; }
+.film-rail [aria-current="true"] i { height: 26px; background: var(--c); box-shadow: 0 0 14px var(--c); }
+.film-rail button:focus-visible, .film-more:focus-visible { outline: 3px solid #fff; border-radius: 8px; }
+.film-on .film-more {
+  position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  padding: 8px 16px; border: 0; background: none; color: #dfe9ff; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer;
+}
+.film-more::after { content: ""; width: 9px; height: 9px; border: solid #ffcd3c; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); animation: film-nod 1.6s ease-in-out infinite; }
+@keyframes film-nod { 50% { transform: translateY(5px) rotate(45deg); } }
+
+.film > .quick { margin-top: 20px; }
+.b3-home { min-width: 0; min-height: clamp(520px, 78vh, 720px); }
+
+@media (max-width: 920px) {
+  .film-stage { width: 100%; bottom: auto; height: 50%; }
+  .film-stage .b3-stage { mask-image: linear-gradient(#000 76%, transparent); }
+  .film-on .film-chapter { align-items: flex-end; padding-block: 0 84px; }
+  .film h1, .film-copy h2 { font-size: clamp(2.1rem, 9.6vw, 3.4rem); margin-bottom: 12px; }
+  .film .eyebrow { margin: 8px 0 6px; }
+  .film-lead { font-size: .98rem; line-height: 1.5; }
+  .film .hero-ctas { margin-top: 16px; gap: 10px; }
+  .film .hero-ctas { flex-wrap: nowrap; } .film .hero-ctas .btn { padding-inline: 14px; font-size: .98rem; flex: 0 1 auto; }
+  .film-list { margin-bottom: 16px; }
+  .film-list li { padding: 9px 0; font-size: 1rem; }
+  .film-word { top: 25%; padding: 0; text-align: center; font-size: 27vw; mask-image: none; }
+  .film-on .film-doctor { align-items: center; }
+  .film-last { grid-template-columns: 1fr; gap: 20px; }
+  .film-on .film-last .film-copy { display: none; }
+  .film-on .film-rail { right: 4px; top: 25%; }
+  .film-bg .g1 { width: 110vw; height: 110vw; } .film-bg .g2 { width: 90vw; height: 90vw; }
+  .b3-home { min-height: clamp(440px, 70vh, 600px); }
+}
+@media (max-width: 920px) and (max-height: 700px) { .film-stage { height: 44%; } .film-on .film-open .film-lead { display: none; } .film-on .film-chapter { padding-bottom: 64px; }
+  .film .doctor-card { padding: 26px 18px 16px; } .film .doctor-card .photo { width: 76px; height: 76px; font-size: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .film *, .film *::after { animation: none !important; } }
+@media print { .film-bg, .film-stage, .film-rail, .film-more { display: none !important; } }
+
+/* ---- The whole home page */
+#main { overflow-x: clip; } /* cards sliding in never make the page wider than the phone */
+@media (max-width: 920px) { html[lang="ta"] .film-on .film-open .film-lead { display: none; } .film-num { line-height: 1.3; } }
+@media (max-width: 920px) and (max-height: 700px) { .film-on .film-more { display: none; } .film .hero-ctas .btn { white-space: nowrap; font-size: .92rem; } }

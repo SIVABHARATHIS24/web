@@ -128,6 +128,8 @@ p { margin: 0 0 1em; }
 .nav a:not(.btn):hover::after, .nav a.active::after { transform: scaleX(1); }
 .nav a.active { color: var(--navy); }
 .nav .nav-book { display: none; }
+@media (min-width: 921px) { html[lang="ta"] .site-header .container { max-width: 1400px; } html[lang="ta"] .nav a:not(.btn) { padding-inline: 7px; font-size: .86rem; } }
+@media (min-width: 921px) and (max-width: 1320px) { html[lang="ta"] .site-header .brand-tag { display: none; } html[lang="ta"] .site-header .brand-name { font-size: .92rem; white-space: normal; } html[lang="ta"] .site-header .nav a:not(.btn) { padding-inline: 5px; font-size: .8rem; } }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .lang-btn {
   display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
@@ -319,6 +321,7 @@ html[lang="ta"] .svc-group { text-transform: none; letter-spacing: 0; }
 .hours tr.head th, .hours tr.head td { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; white-space: normal; }
 html[lang="ta"] .hours tr.head th, html[lang="ta"] .hours tr.head td { text-transform: none; letter-spacing: 0; }
 @media (max-width: 420px) { .hours th, .hours td { padding: 9px 4px; font-size: .88rem; } }
+@media (max-width: 480px) { .hours td { white-space: normal; } .split > * { min-width: 0; } }
 .g-logo { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; font: 700 .8rem/1 Arial, sans-serif; color: #fff; background: conic-gradient(#ea4335 0 25%, #fbbc05 0 50%, #34a853 0 75%, #4285f4 0); }
 .doctor-hours.lab { margin-top: 4px; color: #0b7c70; }
 .doctor-hours.lab .ic { color: #0e9a8c; }

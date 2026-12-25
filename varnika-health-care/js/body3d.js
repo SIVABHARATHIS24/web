@@ -108,6 +108,9 @@
   new MutationObserver(() => { drawChips(); drawInfo(); if (ctl) ctl.relabel(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
+  // The opening film borrows the stage; home() puts the camera back to this section's choice.
+  window.VHC_B3 = { joints: JOINTS, stage, home() { if (ctl) { if (sel) ctl.select(sel.id, sel.side); else ctl.reset(); } } };
+
   const can3d = (() => {
     if (!("DecompressionStream" in window) || !("ResizeObserver" in window) || !("IntersectionObserver" in window)) return false;
     try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
@@ -125,17 +128,18 @@
     s.onload = () => {
       if (!window.VHC3D_START) return fail();
       ctl = window.VHC3D_START({
-        stage, dotsEl: sec.querySelector(".b3-dots"), reduce, src: "3d/skeleton.bin?v=1",
+        stage, dotsEl: stage.querySelector(".b3-dots"), reduce, src: "3d/skeleton.bin?v=1",
         color: (id) => byId[id].color,
         hex: (id) => byId[id].hex,
         label: (id, side, n) => n > 1 ? T(side ? "b3Left" : "b3Right", { part: L(byId[id].name) }) : L(byId[id].name),
         onPick: (id, side) => pick(id, side, false),
         onProgress: (p) => { pct.textContent = Math.round(p * 100) + "%"; },
         onReady: () => {
-          window.VHC3D = ctl; // for the website test (still picture)
+          window.VHC3D = ctl; // for the opening film (js/film.js) and the website test
           load.hidden = true;
           stage.classList.add("b3-live");
           if (sel) { ctl.select(sel.id, sel.side); resetBtn.hidden = false; }
+          document.dispatchEvent(new Event("vhc3d-ready"));
         },
         onFail: fail,
       });
@@ -144,7 +148,7 @@
     document.body.appendChild(s);
   }
   function fail() {
-    ctl = null;
+    ctl = window.VHC3D = null;
     load.hidden = true;
     stage.classList.remove("b3-live");
     stage.classList.add("b3-static");
@@ -156,5 +160,7 @@
   const io = new IntersectionObserver((en) => {
     if (en.some((e) => e.isIntersecting)) { io.disconnect(); start3d(); }
   }, { rootMargin: "500px 0px" });
-  io.observe(stage);
+  // After the page itself has loaded: the first screen never waits for the 3D.
+  if (document.readyState === "complete") io.observe(stage);
+  else window.addEventListener("load", () => io.observe(stage));
 })();
