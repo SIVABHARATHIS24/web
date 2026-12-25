@@ -66,7 +66,7 @@
 /* words in daylight */
 .film-light .film-copy { position: relative; }
 .film-light .film-copy::before { content: ""; position: absolute; inset: -46px -70px -40px -90px; z-index: -1; border-radius: 60px; background: radial-gradient(closest-side, rgb(255 255 255 / 86%), rgb(255 255 255 / 62%) 60%, transparent); opacity: 1 !important; transform: none !important; filter: none !important; }
-.film .film-light .eyebrow { color: #135c2e; }
+.film .film-light .eyebrow { color: #0b4a25; }
 .film .film-light h1, .film .film-light .film-copy h2 { color: #0b3f24; }
 .film .film-light h1 .leaf { background: linear-gradient(95deg, #d6246e, #b01858 40%, #ef4b8d 55%, #d6246e 70%); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; }
 .film .film-light .film-lead { color: #17402a; font-weight: 500; }
@@ -82,15 +82,14 @@
 .page-hero::before, .page-hero .fx-cube, .page-hero .fx-dots, .page-hero .fx-blob, .page-hero .fx-spine { display: none; }
 .page-hero h1 { color: #0b3f24; text-shadow: 0 1px 0 #fff, 0 0 22px rgb(255 255 255 / 80%); }
 .page-hero p { color: #17402a; font-weight: 500; text-shadow: 0 0 14px rgb(255 255 255 / 90%); }
-.crumbs, .crumbs a { color: #0d5730; }
+.crumbs, .crumbs a { color: #093f22; font-weight: 600; }
 
 /* ---------- Bands and footer ---------- */
 .cta-band { background: linear-gradient(110deg, #c9f0c4, #86d987 55%, #57bf70); padding-bottom: 74px; }
 .cta-band p { color: #0b3f24; }
 .cta-band::before, .site-footer::before { content: ""; position: absolute; left: 0; right: 0; height: 40px; background: url("../img/grass-edge.svg?v=1") 0 100% / auto 40px repeat-x; pointer-events: none; }
 .cta-band::before { bottom: 0; }
-.site-footer { border-top: 0; margin-top: 40px; } .site-footer::before { bottom: 100%; margin-bottom: -1px; }
-.cta-band + .site-footer, main:has(> .cta-band:last-child) + [data-include] .site-footer { margin-top: 0; }
+.site-footer { border-top: 0; margin-top: 0; } .site-footer::before { bottom: 100%; margin-bottom: -1px; }
 .topbar { background: linear-gradient(90deg, #0b4426, #157a3c); }
 .news { background: linear-gradient(180deg, #e9f8e4, #fff); }
 
@@ -101,8 +100,79 @@
   .village { width: auto; max-width: none; aspect-ratio: 16 / 9; height: 58%; right: -14vh; }
   .film .film-light h1 { font-size: clamp(2.1rem, 10.4vw, 3.4rem); }
   .page-hero, .hero { padding-bottom: 124px; background-size: auto 130px, auto; background-position: 72% 100%, 0 0; }
-  .film-day .film-more { bottom: 14px; }
+  .film-day .film-more { bottom: 50px; }
   .film-on.film-day .film-rail { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .village *, .btn-book.pulse, .v-fly, .v-fly::before, .v-fly::after { animation: none !important; } .film-stage { display: none; } .film-sky { opacity: 1 !important; } .film-night .film-pin { background: none; } .film:not(.film-on) .film-chapter { position: relative; } }
 @media print { .film-sky { display: none; } }
+
+/* ---------- Today's weather (js/weather.js puts data-wx on <html>) ---------- */
+.wx-sky, .wx-sky > * { position: absolute; inset: 0; pointer-events: none; }
+.wx-sky { overflow: hidden; z-index: 0; } .film-sky > .wx-sky { z-index: 1; } .page-hero > .wx-sky { z-index: 0; }
+.wx-sky > * { opacity: 0; transition: opacity 1.2s; } .wx-rain { width: 100%; height: 100%; }
+.film-sky { transition: opacity .7s, background 1s; }
+/* the sun (coral, never yellow) and the moon */
+.wx-orb { inset: auto !important; right: 40% !important; top: 8% !important; width: 92px; height: 92px; border-radius: 50%; }
+[data-wx="sun"] .wx-orb, [data-wx="heat"] .wx-orb, [data-wx="partly"] .wx-orb { opacity: 1; background: radial-gradient(circle at 40% 36%, #ffd9cc, #ff9a80 55%, #ff7a5c); box-shadow: 0 0 0 14px rgb(255 154 128 / 22%), 0 0 0 32px rgb(255 154 128 / 12%), 0 0 90px 30px rgb(255 190 170 / 45%); animation: wx-glow 5s ease-in-out infinite alternate; }
+@keyframes wx-glow { to { box-shadow: 0 0 0 20px rgb(255 154 128 / 20%), 0 0 0 44px rgb(255 154 128 / 10%), 0 0 110px 44px rgb(255 190 170 / 45%); } }
+.page-hero .wx-orb { width: 64px; height: 64px; right: 34% !important; top: 12% !important; }
+[data-wx-night] .wx-orb { opacity: 1; background: #f3f5ff !important; box-shadow: inset -20px -6px 0 0 #cfd6f5, 0 0 60px 16px rgb(255 255 255 / 45%) !important; animation: none !important; }
+[data-wx-night]:is([data-wx="cloud"], [data-wx="rain"], [data-wx="storm"]) .wx-orb { opacity: 0; }
+/* sky colours */
+[data-wx="cloud"] .film-sky { background: linear-gradient(180deg, #a3bfd0, #d3e2ea 45%, #eaf3f1 62%); }
+[data-wx="rain"] .film-sky, [data-wx="storm"] .film-sky { background: linear-gradient(180deg, #86a4b8, #bfd2dd 45%, #dfeaea 62%); }
+[data-wx="mist"] .film-sky { background: linear-gradient(180deg, #c3d6de, #e6eff1 50%, #f2f7f5 64%); }
+[data-wx="heat"] .film-sky { background: linear-gradient(180deg, #7cc6ee, #ffe3da 48%, #fff0ea 62%); }
+[data-wx-night] .film-sky { background: linear-gradient(180deg, #7284cf, #b3bff0 42%, #dfe6fb 62%) !important; }
+[data-wx="cloud"] .page-hero, [data-wx="rain"] .page-hero, [data-wx="storm"] .page-hero { background-image: url("../img/village-strip.svg?v=2"), linear-gradient(180deg, #a3bfd0, #d3e2ea 55%, #eaf3f1); }
+[data-wx="mist"] .page-hero { background-image: url("../img/village-strip.svg?v=2"), linear-gradient(180deg, #c3d6de, #e6eff1); }
+[data-wx="heat"] .page-hero { background-image: url("../img/village-strip.svg?v=2"), linear-gradient(180deg, #7cc6ee, #ffe3da 60%, #fff0ea); }
+[data-wx-night] .page-hero { background-image: url("../img/village-strip.svg?v=2"), linear-gradient(180deg, #8b9adb, #c6cff5 60%, #e6ebfc) !important; }
+/* clouds, rain, storm, mist, heat, stars */
+[data-wx="rain"] .wx-gray, [data-wx="storm"] .wx-gray { opacity: 1; background: linear-gradient(180deg, rgb(70 100 120 / 20%), rgb(70 100 120 / 6%)); }
+[data-wx="rain"] .wx-rain, [data-wx="storm"] .wx-rain { opacity: 1; }
+[data-wx="storm"] .wx-flash { background: #fff; animation: wx-flash 11s linear infinite; }
+@keyframes wx-flash { 0%, 91%, 94%, 97%, 100% { opacity: 0; } 92% { opacity: .42; } 95.5% { opacity: .28; } }
+[data-wx="mist"] .wx-mist { opacity: 1; inset: 38% -30% 0 !important; background: radial-gradient(40% 46% at 25% 50%, rgb(255 255 255 / 66%), transparent), radial-gradient(38% 40% at 70% 62%, rgb(255 255 255 / 58%), transparent), linear-gradient(transparent, rgb(255 255 255 / 38%)); animation: wx-drift 34s ease-in-out infinite alternate; }
+[data-wx="mist"] .wx-mist.m2 { inset: 54% -30% -6% !important; animation-duration: 25s; animation-direction: alternate-reverse; }
+@keyframes wx-drift { from { transform: translateX(-9%); } to { transform: translateX(9%); } }
+[data-wx="heat"] .wx-heat { opacity: 1; background: linear-gradient(180deg, transparent 40%, rgb(255 138 107 / 16%)); }
+[data-wx="heat"] .wx-heat::before, [data-wx="heat"] .wx-heat::after { content: ""; position: absolute; left: -5%; right: -5%; top: 56%; height: 90px; background: repeating-radial-gradient(60px 12px at 50% 50%, transparent 0 7px, rgb(255 255 255 / 34%) 8px 10px, transparent 11px 18px) 0 0 / 120px 30px; animation: wx-rise 5s linear infinite; }
+[data-wx="heat"] .wx-heat::after { animation-delay: -2.5s; }
+@keyframes wx-rise { from { transform: translateY(40px) scaleX(1); opacity: 0; } 40% { opacity: .8; } to { transform: translateY(-50px) scaleX(1.06); opacity: 0; } }
+[data-wx-night]:is([data-wx="clear"], [data-wx="partly"]) .wx-stars { opacity: 1; background: radial-gradient(1.6px 1.6px at 12% 14%, #fff, transparent), radial-gradient(1.4px 1.4px at 28% 24%, #fff, transparent), radial-gradient(2px 2px at 44% 9%, #fff, transparent), radial-gradient(1.4px 1.4px at 57% 20%, #fff, transparent), radial-gradient(1.8px 1.8px at 68% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 86% 12%, #fff, transparent), radial-gradient(1.7px 1.7px at 95% 27%, #fff, transparent); animation: wx-twinkle 3.6s ease-in-out infinite alternate; }
+@keyframes wx-twinkle { to { opacity: .45; } }
+[data-wx-night] .village { filter: brightness(.82) saturate(.9) hue-rotate(6deg); } [data-wx-night] .v-grass { filter: brightness(.82); }
+/* the villagers know the weather too */
+.v-umb { display: none; } :is([data-wx="rain"], [data-wx="storm"]) .v-umb { display: inline; }
+:is([data-wx="rain"], [data-wx="storm"]) :is(.v-birds, .v-kite, .v-string, .v-fly), [data-wx-night] :is(.v-birds, .v-fly, .v-kite, .v-string) { display: none; }
+/* the sign */
+.wx-sign { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 8px 16px 8px 10px; border-radius: 16px; background: rgb(255 255 255 / 92%); border: 2px solid #bfe3c6; box-shadow: 0 8px 20px rgb(7 51 29 / 16%); color: #0b3f24; text-align: left; }
+.wx-sign svg { width: 40px; height: 40px; flex: none; } .wx-sign b { display: block; font-size: 1.02rem; line-height: 1.25; } .wx-sign small { display: block; max-width: 230px; font-size: .8rem; line-height: 1.35; color: #2f5a42; }
+.film-open > .wx-sign { position: absolute; right: 86px; top: 26px; }
+.page-hero .wx-sign { margin-top: 14px; } .page-hero .wx-sign small { text-shadow: none; }
+.wx-credit { font-size: .78rem; opacity: .85; }
+@media (max-width: 920px) {
+  .wx-orb { width: 58px; height: 58px; right: 9% !important; top: 50% !important; } .page-hero .wx-orb { width: 46px; height: 46px; right: 8% !important; top: 8% !important; }
+  .film-open > .wx-sign { position: relative; right: auto; top: auto; align-self: flex-start; margin: 12px 0 0 20px; padding: 5px 12px 5px 7px; }
+  .film-on .film-open { flex-direction: column; justify-content: flex-start; } .film-on .film-open > .container { flex: none; }
+  .wx-sign svg { width: 30px; height: 30px; } .wx-sign b { font-size: .94rem; } .film-open > .wx-sign small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .wx-sky *, .wx-sky *::before, .wx-sky *::after { animation: none !important; } }
+@media print { .wx-sky, .wx-sign { display: none !important; } }
+
+.page-hero > .wx-sky .wx-gray { display: none; }
+
+/* ---------- Tidy-ups from the page audit ---------- */
+.section-head p, .page-hero p { text-wrap: pretty; } h2, h3 { text-wrap: balance; }
+main > :last-child:not(.cta-band) { padding-bottom: 92px; }
+/* a short card next to a tall one: the village fills the rest */
+@media (min-width: 901px) { .split > .card-village { align-self: stretch; padding-bottom: 190px; background: #fff url("../img/village-strip.svg?v=2") 60% 100% / auto 165px no-repeat; } }
+@media (max-width: 480px) {
+  .hours td { white-space: nowrap; font-size: .8rem; } .hours th { font-size: .88rem; } .hours th, .hours td { padding-inline: 2px; } .hours td + td { padding-left: 12px; }
+  html[lang="ta"] .hours td { font-size: .76rem; } html[lang="ta"] .hours th { font-size: .82rem; }
+  .hours tr.head td, .hours tr.head th { font-size: .7rem !important; white-space: normal; } .hours td.off { white-space: normal; }
+  .wizard-nav .btn { min-width: 0; } .wizard-nav .btn-light { flex: none; padding-inline: 16px; } .wizard-nav .btn:not(.btn-light) { flex: 1; }
+}
+/* the round buttons would cover the time slots and "Your booking" (its own call button is there) */
+@media (max-width: 920px) { body[data-page="appointment"] .fab-wrap { display: none; } }

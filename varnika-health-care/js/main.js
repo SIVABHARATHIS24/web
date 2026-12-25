@@ -172,7 +172,7 @@
           </div>
           <div class="footer-bottom">
             <span>© ${new Date().getFullYear()} ${SITE.name} · ${SITE.domain}</span>
-            <span>${t("notEmergency")} · <a href="privacy.html">${t("privacy")}</a></span>
+            <span>${t("notEmergency")} · <a href="privacy.html">${t("privacy")}</a><br><small class="wx-credit">${I.lang === "ta" ? "வானிலை" : "Weather"}: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></span>
           </div>
         </div>
       </footer>
