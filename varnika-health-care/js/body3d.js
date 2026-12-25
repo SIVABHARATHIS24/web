@@ -43,7 +43,7 @@
       name: { en: "Knee", ta: "முழங்கால்" },
       items: { en: ["Knee osteoarthritis (wear and tear)", "Ligament (ACL) and meniscus injuries", "Swollen knee: joint injections and fluid removal", "Bow legs and knock knees in children", "Knee replacement and keyhole surgery, at a nearby hospital"],
                ta: ["முழங்கால் மூட்டுத் தேய்மானம்", "தசைநார் (ACL), மெனிஸ்கஸ் காயங்கள்", "முழங்கால் வீக்கம்: மூட்டு ஊசி, நீர் எடுத்தல்", "குழந்தைகளின் வளைந்த கால்கள்", "முழங்கால் மாற்று அறுவை, சாவித்துவார அறுவை — அருகிலுள்ள மருத்துவமனையில்"] } },
-    { id: "ankle", color: "gold", hex: "#f5b301", svc: "joints", ex: "ankle",
+    { id: "ankle", color: "lime", hex: "#7cc142", svc: "joints", ex: "ankle",
       name: { en: "Ankle & foot", ta: "கணுக்கால் & பாதம்" },
       items: { en: ["Ankle sprains", "Heel pain (plantar fasciitis)", "Flat feet", "Clubfoot in babies (Ponseti casting)", "Diabetic foot problems"],
                ta: ["கணுக்கால் சுளுக்கு", "குதிகால் வலி (Plantar fasciitis)", "தட்டைப் பாதம்", "பிறவி கோணல் பாதம் — பொன்செட்டி மாவுக்கட்டு", "சர்க்கரை நோய் பாதப் பிரச்சனைகள்"] } },
@@ -75,7 +75,7 @@
       <ul>${L(j.items).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
       <p class="b3-note">${esc(T("b3Xray"))}</p>
       <div class="btn-row">
-        <a class="btn btn-gold btn-sm" href="appointment.html"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> ${esc(T("b3Book"))}</a>
+        <a class="btn btn-book btn-sm" href="appointment.html"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> ${esc(T("b3Book"))}</a>
         <a class="btn btn-navy btn-sm" href="services.html?group=${j.svc}">${esc(T("b3Treat"))}</a>
         ${ex}
       </div>`;
@@ -124,7 +124,7 @@
     offer.hidden = true;
     load.hidden = false;
     const s = document.createElement("script");
-    s.src = "js/skeleton3d.js?v=1";
+    s.src = "js/skeleton3d.js?v=2";
     s.onload = () => {
       if (!window.VHC3D_START) return fail();
       ctl = window.VHC3D_START({

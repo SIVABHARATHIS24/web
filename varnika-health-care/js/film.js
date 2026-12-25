@@ -31,7 +31,7 @@
   function text() {
     joints.forEach((a, i) => {
       const j = SHOW[i];
-      a.innerHTML = '<div class="container"><div class="film-copy"><p class="film-num"></p><h2></h2><ul class="film-list"></ul><div><a class="btn btn-gold btn-lg" href="appointment.html"></a></div></div></div>';
+      a.innerHTML = '<div class="container"><div class="film-copy"><p class="film-num"></p><h2></h2><ul class="film-list"></ul><div><a class="btn btn-book btn-lg" href="appointment.html"></a></div></div></div>';
       a.querySelector(".film-num").textContent = T("b3Problems");
       a.querySelector("h2").textContent = L(j.name);
       L(j.items).slice(0, 3).forEach((s) => { const li = document.createElement("li"); li.textContent = s; a.querySelector("ul").append(li); });
@@ -88,6 +88,8 @@
       film.style.setProperty("--c", SHOW[i - 1] ? SHOW[i - 1].hex : i ? "#6d5cff" : "#2f7df0");
       word.classList.toggle("on", !!SHOW[i - 1]);
       document.documentElement.classList.toggle("film-first", i === 0);
+      film.classList.toggle("film-night", !!SHOW[i - 1]); // the joints: deep green, so the bones shine
+      film.classList.toggle("film-day", !SHOW[i - 1]);
       more.hidden = i > 0;
       more.style.display = i > 0 ? "none" : "";
       mark();

@@ -133,11 +133,11 @@
           ${brandHtml(false)}
           <nav class="nav" id="nav" aria-label="Main">
             ${NAV.map((n) => `<a href="${n.href}"${n.page === page ? ' class="active" aria-current="page"' : ""}>${navLabel(n)}</a>`).join("")}
-            <a class="btn btn-gold nav-book" href="appointment.html">${icon("calendar")} ${I.lang === "ta" ? "முன்பதிவு செய்ய" : "Book appointment"}</a>
+            <a class="btn btn-book nav-book" href="appointment.html">${icon("calendar")} ${I.lang === "ta" ? "முன்பதிவு செய்ய" : "Book appointment"}</a>
           </nav>
           <div class="header-actions">
             <button class="lang-btn" type="button" data-lang-toggle aria-label="${t("switchLabel")}" lang="${I.lang === "ta" ? "en" : "ta"}">${icon("globe")}<span>${t("switchTo")}</span></button>
-            <a class="btn btn-gold btn-sm header-book" href="appointment.html">${icon("calendar")} <span>${I.lang === "ta" ? "முன்பதிவு" : "Book"}</span></a>
+            <a class="btn btn-book btn-sm header-book" href="appointment.html">${icon("calendar")} <span>${I.lang === "ta" ? "முன்பதிவு" : "Book"}</span></a>
             <button class="menu-toggle" type="button" aria-label="${t("menu")}" aria-expanded="false" aria-controls="nav">${icon("menu")}</button>
           </div>
         </div>
@@ -453,7 +453,7 @@
     { id: "hand-foot", icon: "hand", color: "teal", label: ["Hand, wrist or foot", "கை, மணிக்கட்டு / பாதம்"], hint: ["Numbness, heel pain…", "மரத்துப்போதல், குதிகால் வலி…"] },
     { id: "followup", icon: "calendar", color: "navy", label: ["Follow-up / plaster check", "மறுபரிசோதனை / மாவுக்கட்டு"], hint: ["Review after treatment", "சிகிச்சைக்குப் பின்"] },
     { id: "tests", icon: "scan", color: "red", label: ["X-ray, ECG or lab test", "எக்ஸ்-ரே, ECG / லேப்"], hint: ["Investigations only", "பரிசோதனை மட்டும்"] },
-    { id: "other", icon: "stethoscope", color: "gold", label: ["Other", "மற்றவை"], hint: ["Describe in the next step", "அடுத்த படியில் விவரிக்கவும்"] },
+    { id: "other", icon: "stethoscope", color: "lime", label: ["Other", "மற்றவை"], hint: ["Describe in the next step", "அடுத்த படியில் விவரிக்கவும்"] },
   ];
   const li = () => (I.lang === "ta" ? 1 : 0);
   const dateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -604,7 +604,7 @@
       prog.forEach((el, i) => { el.classList.toggle("done", i < state.step); el.classList.toggle("current", i === state.step); });
       back.style.visibility = state.step === 0 ? "hidden" : "visible";
       next.innerHTML = state.step === 3 ? `${icon("check")} ${useOnline() && upi.fee > 0 ? t("confirmPay", { fee: upi.fee }) : t("confirm")}` : `${t("next")} ${icon("arrow")}`;
-      next.className = state.step === 3 ? "btn btn-gold" : "btn btn-navy";
+      next.className = state.step === 3 ? "btn btn-book" : "btn btn-navy";
       next.disabled = !canNext();
       nav.hidden = state.step === 4;
       showError("");
@@ -974,7 +974,7 @@
       const box = new window.Razorpay({
         key: order.key_id, order_id: order.order_id, amount: order.amount, currency: order.currency,
         name: SITE.name, description: "OPD fee", prefill: { contact: "+91" + phone },
-        theme: { color: "#0e2a5c" },
+        theme: { color: "#157a3c" },
         timeout: order.seconds, // the window closes when the time is no longer kept
         handler: (answer) => { answered = true; verify(a, answer); },
         modal: { ondismiss: () => {
@@ -1036,7 +1036,7 @@
       const tag = (a) => (!a.sent ? "" : t({ none: "sentTag", due: "payDue", checking: "payChecking", ok: "payOk", cancelled: "payCancelled", review: "payReview" }[payState(a)]));
       wrap.innerHTML = list.map((a) => `<div class="appt-row${a.sent ? " sent" : ""}${due(a) ? " due" : ""}">
         <div class="info"><strong>${prettyDate(a.date)} · ${fmtTime(a.time)}</strong><small>${escapeHtml(a.name)} · ${escapeHtml(a.reason)}${ref(a)}${tag(a)}</small>
-          ${due(a) && upi.id && (!gateway || canPay(a)) ? `<button class="btn btn-gold btn-sm pay-again" type="button" data-pay="${escapeHtml(a.ref)}">${canPay(a) ? t("payNow", { fee: a.fee }) : t("paySendUtr")}</button>` : ""}</div>
+          ${due(a) && upi.id && (!gateway || canPay(a)) ? `<button class="btn btn-book btn-sm pay-again" type="button" data-pay="${escapeHtml(a.ref)}">${canPay(a) ? t("payNow", { fee: a.fee }) : t("paySendUtr")}</button>` : ""}</div>
         <button class="icon-btn" type="button" data-cancel="${escapeHtml(a.ref)}" aria-label="${t("remove")} ${escapeHtml(a.name)}">${icon("trash")}</button>
       </div>`).join("");
     }
@@ -1095,7 +1095,7 @@
     event: { color: "orange", icon: "megaphone", label: ["Hospital news", "மருத்துவமனை செய்திகள்"] },
     exercise: { color: "green", icon: "dumbbell", label: ["Exercise", "உடற்பயிற்சி"] },
     advice: { color: "blue", icon: "heart", label: ["Health advice", "சுகாதார ஆலோசனை"] },
-    achievement: { color: "gold", icon: "award", label: ["Achievement", "சாதனை"] },
+    achievement: { color: "lime", icon: "award", label: ["Achievement", "சாதனை"] },
   };
   const postTitle = (p) => (I.lang === "ta" && p.title_ta) || p.title;
   const postBody = (p) => (I.lang === "ta" && p.body_ta) || p.body || "";
@@ -1158,7 +1158,7 @@
           ${p.date ? `<p class="muted">${postDate(p)}</p>` : ""}
           ${body ? `<p class="modal-text">${textHtml(body)}</p>` : ""}
           <div class="btn-row start">
-            <a class="btn btn-gold btn-sm" href="#news" data-close>${t("seeNews")}</a>
+            <a class="btn btn-book btn-sm" href="#news" data-close>${t("seeNews")}</a>
             ${queue.length > 1 ? `<button class="btn btn-light btn-sm" type="button" data-next>${t("nextNews", { n: at + 1, of: queue.length })}</button>` : ""}
             <button class="btn btn-light btn-sm" type="button" data-close>${t("close")}</button>
           </div>

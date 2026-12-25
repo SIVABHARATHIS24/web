@@ -212,7 +212,7 @@ window.EXERCISES = [
     steps: { en: ["Start with your fingers straight.", "Slowly move through the four positions: straight, bend at the knuckles, hook, full fist.", "Hold each for 3 seconds."],
              ta: ["விரல்களை நேராக நீட்டி தொடங்கவும்.", "நான்கு நிலைகளுக்கு மெதுவாக மாற்றவும்: நேராக, கணுக்களில் மடக்கி, கொக்கி போல, முழு முஷ்டி.", "ஒவ்வொரு நிலையிலும் 3 விநாடி வைக்கவும்."] },
     reps: { en: "5–10 times, 3 times a day", ta: "5–10 முறை, நாளுக்கு 3 தடவை" } },
-  { id: "ankle", img: "ankle-sprain-rehab", color: "gold",
+  { id: "ankle", img: "ankle-sprain-rehab", color: "lime",
     pain: { en: "Ankle sprain", ta: "கணுக்கால் சுளுக்கு" },
     name: { en: "Towel stretch & balance", ta: "துண்டு நீட்சி & சமநிலைப் பயிற்சி" },
     steps: { en: ["Sit with the leg straight, loop a towel around the foot and gently pull the toes towards you. Hold for 20 seconds.", "When walking no longer hurts, stand on the injured leg holding a support.", "Keep your balance for 30 seconds."],

@@ -11,11 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
-<<<<<<< HEAD
   <link rel="stylesheet" href="css/styles.css?v=16">
-=======
-  <link rel="stylesheet" href="css/styles.css?v=16">
->>>>>>> 34abe30 (Website preview: opening film with the 3D skeleton; Tamil menu and hours card no longer overflow)
 </head>
 <body class="admin">
   <header class="admin-bar">
@@ -31,7 +27,7 @@
       <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" required></div>
       <div class="field"><label for="password">Password</label><input class="input" id="password" type="password" autocomplete="current-password" required></div>
       <label class="check"><input type="checkbox" id="remember" checked> Keep me signed in on this phone</label>
-      <button class="btn btn-gold btn-block" type="submit" id="sign-in-btn">Sign in</button>
+      <button class="btn btn-book btn-block" type="submit" id="sign-in-btn">Sign in</button>
       <p class="admin-msg" id="sign-in-msg" role="alert"></p>
     </form>
 
@@ -42,7 +38,7 @@
         <p class="muted" id="days-lead">Tick the days you will see patients. Online booking opens for those days.</p>
         <div class="day-pick" id="day-pick"></div>
         <label class="check"><input type="checkbox" id="day-popup" checked> 🔔 Also tell patients with a popup on the front page</label>
-        <div class="btn-row start"><button class="btn btn-gold" type="button" id="days-save">💾 Save days</button></div>
+        <div class="btn-row start"><button class="btn btn-book" type="button" id="days-save">💾 Save days</button></div>
         <p class="admin-msg" id="days-msg" role="alert"></p>
       </section>
 
@@ -51,7 +47,7 @@
         <h1>⛔ Stop online booking for a day</h1>
         <p class="muted">Online times already start after the patients registered at the hospital (8 minutes each). On a busy day you can stop online booking completely: tick the day. Bookings already made stay; patients can still call or walk in.</p>
         <div class="day-pick" id="closed-pick"></div>
-        <div class="btn-row start"><button class="btn btn-gold" type="button" id="closed-save">💾 Save</button></div>
+        <div class="btn-row start"><button class="btn btn-book" type="button" id="closed-save">💾 Save</button></div>
         <p class="admin-msg" id="closed-msg" role="alert"></p>
       </section>
 
@@ -62,7 +58,7 @@
           <label class="kind c-orange"><input type="radio" name="kind" value="event" checked><span>🎉 Hospital news</span></label>
           <label class="kind c-green"><input type="radio" name="kind" value="exercise"><span>🏃 Exercise</span></label>
           <label class="kind c-blue"><input type="radio" name="kind" value="advice"><span>💡 Health advice</span></label>
-          <label class="kind c-gold"><input type="radio" name="kind" value="achievement"><span>🏆 Achievement</span></label>
+          <label class="kind c-lime"><input type="radio" name="kind" value="achievement"><span>🏆 Achievement</span></label>
         </div>
         <p class="kind-hint muted" id="kind-hint"></p>
 
@@ -93,7 +89,7 @@
         <label class="check"><input type="checkbox" id="published" checked> 👁 Show on the website</label>
 
         <div class="btn-row start">
-          <button class="btn btn-gold" type="submit" id="save-btn">📢 Post now</button>
+          <button class="btn btn-book" type="submit" id="save-btn">📢 Post now</button>
           <button class="btn btn-light" type="button" id="cancel-edit" hidden>Cancel edit</button>
         </div>
         <p class="admin-msg" id="form-msg" role="alert"></p>
@@ -107,7 +103,7 @@
           <button class="tab c-orange" type="button" data-show="event" aria-pressed="false">🎉 News</button>
           <button class="tab c-green" type="button" data-show="exercise" aria-pressed="false">🏃 Exercise</button>
           <button class="tab c-blue" type="button" data-show="advice" aria-pressed="false">💡 Advice</button>
-          <button class="tab c-gold" type="button" data-show="achievement" aria-pressed="false">🏆 Awards</button>
+          <button class="tab c-lime" type="button" data-show="achievement" aria-pressed="false">🏆 Awards</button>
         </div>
         <ul class="admin-list" id="post-list"></ul>
       </section>

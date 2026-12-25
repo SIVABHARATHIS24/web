@@ -1,0 +1,100 @@
+/* Varnika - the village: sky, paddy fields, palms, grass. Loaded last on every page.
+   The drawings are made by Tools/village/make.cjs. Colour: pink (lotus) = book, green = open,
+   red = emergency, blue = call. Everything holds still under "less motion". */
+:root { --sky-1: #7fd0f5; --sky-2: #d3f1fb; --lotus: #d6246e; --lotus-2: #ef4b8d; --lotus-deep: #8f1147; }
+.btn-book { background: linear-gradient(180deg, var(--lotus-2), var(--lotus) 60%); color: #fff; box-shadow: 0 5px 0 var(--lotus-deep), 0 12px 24px rgb(214 36 110 / 32%); }
+.btn-book:hover { color: #fff; box-shadow: 0 7px 0 var(--lotus-deep), 0 18px 30px rgb(214 36 110 / 40%); }
+.btn-book:active { box-shadow: 0 1px 0 var(--lotus-deep), 0 4px 10px rgb(214 36 110 / 30%); }
+.btn-call { background: #fff; color: #17519f; border: 2px solid #17519f; box-shadow: 0 5px 0 #17519f, 0 12px 22px rgb(13 74 43 / 22%); }
+.btn-call:hover { background: #eef6ff; color: #17519f; }
+.btn-book.pulse { animation: v-pulse 2.6s ease-in-out infinite; }
+@keyframes v-pulse { 50% { box-shadow: 0 5px 0 var(--lotus-deep), 0 12px 24px rgb(214 36 110 / 32%), 0 0 0 9px rgb(239 75 141 / 22%); } }
+.quick-tile.leaf { --q: var(--lotus); }
+
+/* ---------- Home: the living village ---------- */
+.film { background: linear-gradient(180deg, #d9f3dc, #f1faec); }
+.film-pin { background: #04230f; }
+.film-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, #58bdf0, #a9e2f8 38%, #e4f8f3 60%); transition: opacity .7s; }
+.film-night .film-sky { opacity: 0; }
+.film-bg { transition: opacity .7s; opacity: 0; } .film-night .film-bg { opacity: 1; }
+.film-night .film-pin { background: linear-gradient(180deg, #031a0c, #07391f 60%, #042312); }
+.film-bg .g1 { background: rgb(64 196 112 / 30%); } .film-bg .g2 { background: rgb(24 140 130 / 32%); }
+.film-day .film-stage { opacity: 0 !important; }
+.village { position: absolute; right: 0; bottom: 0; height: 100%; width: 100%; }
+.village g { transform-box: view-box; }
+.v-l1, .v-l2, .v-l3, .v-l4 { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.v-l1 { transform: translate(calc(var(--mx, 0) * 6px), 0); } .v-l2 { transform: translate(calc(var(--mx, 0) * 10px), calc(var(--in, 0) * 14px)); }
+.v-l3 { transform: translate(calc(var(--mx, 0) * 18px), calc(var(--in, 0) * 34px)) scale(calc(1 + var(--in, 0) * .05)); transform-origin: 75% 80%; }
+.v-l4 { transform: translate(calc(var(--mx, 0) * 32px), calc(var(--in, 0) * 80px)) scale(calc(1 + var(--in, 0) * .1)); transform-origin: 70% 90%; }
+.v-cloud { animation: v-cloud 70s ease-in-out infinite alternate; opacity: .95; } .v-cloud.b { animation-duration: 95s; animation-direction: alternate-reverse; } .v-cloud.c { animation-duration: 82s; }
+@keyframes v-cloud { from { transform: translateX(-110px); } to { transform: translateX(170px); } }
+.v-birds { animation: v-birds 38s linear infinite; }
+@keyframes v-birds { from { transform: translate(-900px, -30px); } to { transform: translate(1100px, -130px); } }
+.v-palm { animation: v-sway 5.5s ease-in-out infinite alternate; } .v-palm.b { animation-duration: 6.8s; animation-delay: -3s; }
+@keyframes v-sway { from { transform: rotate(-1.3deg); } to { transform: rotate(1.7deg); } }
+.v-bus { animation: v-bus 26s linear infinite; }
+@keyframes v-bus { from { transform: translateX(-220px); } to { transform: translateX(1700px); } }
+.v-walk { animation: v-walk 34s ease-in-out infinite alternate; } .v-walk.d { animation-delay: -.6s; }
+@keyframes v-walk { from { transform: translateX(-46px); } to { transform: translateX(46px); } }
+.v-run { animation: v-run 9s ease-in-out infinite alternate; }
+@keyframes v-run { from { transform: translateX(-70px); } to { transform: translateX(80px); } }
+.v-leg, .v-arm, .v-graze, .v-tail, .v-kite { transform-box: fill-box !important; transform-origin: 50% 0; }
+.v-walk .v-leg { animation: v-step 1s ease-in-out infinite alternate; } .v-walk .v-leg.b { animation-direction: alternate-reverse; }
+.v-run .v-leg { animation: v-step .32s ease-in-out infinite alternate; } .v-run .v-leg.b { animation-direction: alternate-reverse; }
+@keyframes v-step { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+.v-kite { transform-origin: 50% 100%; animation: v-sway 1.8s ease-in-out infinite alternate; }
+.v-graze { transform-origin: 0 0; animation: v-graze 6s ease-in-out infinite; } @keyframes v-graze { 0%, 30%, 100% { transform: none; } 50%, 80% { transform: rotate(24deg); } }
+.v-tail { transform-origin: 100% 0; animation: v-step 1.6s ease-in-out infinite alternate; }
+.v-grass { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(54px, 11vh, 104px); pointer-events: none; }
+/* butterflies */
+.v-fly { position: absolute; width: 18px; height: 14px; left: 46%; top: 70%; animation: v-fly 19s ease-in-out infinite; }
+.v-fly::before, .v-fly::after { content: ""; position: absolute; top: 0; width: 9px; height: 13px; background: #ef4b8d; border-radius: 80% 30% 60% 50%; animation: v-flap .28s ease-in-out infinite alternate; }
+.v-fly::before { left: 0; transform-origin: 100% 50%; } .v-fly::after { right: 0; transform-origin: 0 50%; border-radius: 30% 80% 50% 60%; }
+.v-fly.b { left: 70%; top: 78%; animation-duration: 24s; animation-delay: -9s; } .v-fly.b::before, .v-fly.b::after { background: #8a5cf0; }
+.v-fly.c { left: 12%; top: 82%; animation-duration: 28s; animation-delay: -15s; } .v-fly.c::before, .v-fly.c::after { background: #fff; }
+@keyframes v-flap { to { transform: scaleX(.25); } }
+@keyframes v-fly { 20% { transform: translate(90px, -60px); } 45% { transform: translate(210px, 10px); } 70% { transform: translate(60px, -90px); } }
+
+/* words in daylight */
+.film-light .film-copy { position: relative; }
+.film-light .film-copy::before { content: ""; position: absolute; inset: -46px -70px -40px -90px; z-index: -1; border-radius: 60px; background: radial-gradient(closest-side, rgb(255 255 255 / 86%), rgb(255 255 255 / 62%) 60%, transparent); opacity: 1 !important; transform: none !important; filter: none !important; }
+.film .film-light .eyebrow { color: #135c2e; }
+.film .film-light h1, .film .film-light .film-copy h2 { color: #0b3f24; }
+.film .film-light h1 .leaf { background: linear-gradient(95deg, #d6246e, #b01858 40%, #ef4b8d 55%, #d6246e 70%); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; }
+.film .film-light .film-lead { color: #17402a; font-weight: 500; }
+.film .film-light .hero-points { color: #12402a; }
+.film .film-light .hero-points .ic { background: var(--green); color: #fff; }
+.film .film-light .status-pill { background: #e2f7e8; color: #0f6a38; border-color: #8fd6a8; }
+.film .film-light .status-pill.closed { background: #fdeaea; color: #a32626; border-color: #efb3b3; }
+.film-day .film-more { color: #fff; background: rgb(7 51 29 / 78%); border-radius: 999px; bottom: 58px; }
+.film-day .film-rail i { background: rgb(7 51 29 / 45%); } .film-day .film-rail [aria-current="true"] i { background: var(--lotus); box-shadow: none; }
+
+/* ---------- Other pages: the village along the top ---------- */
+.page-hero, .hero { color: #17402a; padding-bottom: 168px; background: url("../img/village-strip.svg?v=1") 50% 100% / auto 190px repeat-x, linear-gradient(180deg, #6fc8f2, #bfe9f9 55%, #e6f8f1); }
+.page-hero::before, .page-hero .fx-cube, .page-hero .fx-dots, .page-hero .fx-blob, .page-hero .fx-spine { display: none; }
+.page-hero h1 { color: #0b3f24; text-shadow: 0 1px 0 #fff, 0 0 22px rgb(255 255 255 / 80%); }
+.page-hero p { color: #17402a; font-weight: 500; text-shadow: 0 0 14px rgb(255 255 255 / 90%); }
+.crumbs, .crumbs a { color: #0d5730; }
+
+/* ---------- Bands and footer ---------- */
+.cta-band { background: linear-gradient(110deg, #c9f0c4, #86d987 55%, #57bf70); padding-bottom: 74px; }
+.cta-band p { color: #0b3f24; }
+.cta-band::before, .site-footer::before { content: ""; position: absolute; left: 0; right: 0; height: 40px; background: url("../img/grass-edge.svg?v=1") 0 100% / auto 40px repeat-x; pointer-events: none; }
+.cta-band::before { bottom: 0; }
+.site-footer { border-top: 0; margin-top: 40px; } .site-footer::before { bottom: 100%; margin-bottom: -1px; }
+.cta-band + .site-footer, main:has(> .cta-band:last-child) + [data-include] .site-footer { margin-top: 0; }
+.topbar { background: linear-gradient(90deg, #0b4426, #157a3c); }
+.news { background: linear-gradient(180deg, #e9f8e4, #fff); }
+
+@media (max-width: 920px) {
+  .film-on .film-open { align-items: flex-start; padding-block: 18px 0; }
+  .film-on .film-doctor { padding-block: 0 70px; }
+  .film-light .film-copy::before { inset: -30px -24px -26px; }
+  .village { width: auto; max-width: none; aspect-ratio: 16 / 9; height: 58%; right: -14vh; }
+  .film .film-light h1 { font-size: clamp(2.1rem, 10.4vw, 3.4rem); }
+  .page-hero, .hero { padding-bottom: 124px; background-size: auto 130px, auto; background-position: 72% 100%, 0 0; }
+  .film-day .film-more { bottom: 14px; }
+  .film-on.film-day .film-rail { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .village *, .btn-book.pulse, .v-fly, .v-fly::before, .v-fly::after { animation: none !important; } .film-stage { display: none; } .film-sky { opacity: 1 !important; } .film-night .film-pin { background: none; } .film:not(.film-on) .film-chapter { position: relative; } }
+@media print { .film-sky { display: none; } }

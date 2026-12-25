@@ -99,7 +99,7 @@
         });
       });
 
-      // ---- Cards tilt towards the mouse, with a soft gold light where it points
+      // ---- Cards tilt towards the mouse, with a soft leaf light where it points
       const TILT = ".quick-tile, .svc, .feature, .post, .exercise, .split > .card";
       let current = null;
       const release = (c) => {

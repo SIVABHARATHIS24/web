@@ -1,7 +1,7 @@
 /* Varnika - the opening film on the home page (index.html, js/film.js).
    One pinned dark screen; scrolling flies the 3D skeleton from joint to joint and ends on the
    doctor's card. Without script, or with "less motion", it is a plain opening section. */
-.film { position: relative; color: #e8eefc; background: linear-gradient(180deg, #040b1f, #081a40 60%, #061330); padding-bottom: 56px; --c: #2f7df0; }
+.film { position: relative; color: #d9f4e7; background: linear-gradient(180deg, #030e09, #062113 60%, #04180e); padding-bottom: 56px; --c: #2f7df0; }
 .film-pin { position: relative; overflow: hidden; isolation: isolate; }
 .film-on .film-track { height: calc(5 * 78vh + 100vh); }
 .film-on .film-pin { position: sticky; top: calc(var(--header-h) + 3px); height: calc(100vh - var(--header-h) - 3px); height: calc(100svh - var(--header-h) - 3px); }
@@ -14,7 +14,7 @@
 @keyframes film-drift { to { transform: translate(5vw, 4vw) scale(1.12); } }
 .film-floor {
   position: absolute; left: -30%; right: -30%; bottom: -6%; height: 42%;
-  background: repeating-linear-gradient(90deg, rgb(255 197 61 / 26%) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgb(90 168 255 / 32%) 0 1px, transparent 1px 64px);
+  background: repeating-linear-gradient(90deg, rgb(142 226 129 / 26%) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgb(90 168 255 / 32%) 0 1px, transparent 1px 64px);
   transform: perspective(460px) rotateX(66deg) ; transform-origin: 50% 100%;
   mask-image: linear-gradient(to top, #000, transparent 90%); background-position: 0 var(--floor, 0px);
 }
@@ -50,13 +50,13 @@ html[lang="ta"] .film-word { font-size: clamp(4.5rem, 12vw, 13rem); letter-spaci
 .film-on .film-copy > * { transform: translateY(34px); opacity: 0; filter: blur(6px); transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .6s, filter .6s; }
 .film-on .on .film-copy > * { transform: none; opacity: 1; filter: none; transition-delay: calc(.1s + var(--i, 0) * .07s); }
 .film-copy > :nth-child(2) { --i: 1; } .film-copy > :nth-child(3) { --i: 2; } .film-copy > :nth-child(4) { --i: 3; } .film-copy > :nth-child(5) { --i: 4; } .film-copy > :nth-child(6) { --i: 5; }
-.film .eyebrow { color: #ffd36b; margin: 14px 0 8px; }
+.film .eyebrow { color: #a9e9a0; margin: 14px 0 8px; }
 .film h1, .film-copy h2 { color: #fff; font-size: clamp(2.7rem, 5.6vw, 5.1rem); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 20px; text-wrap: balance; }
 .film h1 > span { display: block; }
-.film h1 .gold { color: transparent; background: linear-gradient(95deg, #ffcd3c, #f5b301 40%, #fff1b8 55%, #ffcd3c 70%); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; animation: film-shine 7s linear infinite; padding-bottom: .08em; }
+.film h1 .leaf { color: transparent; background: linear-gradient(95deg, #9ce590, #64d752 40%, #e0f7dd 55%, #9ce590 70%); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; animation: film-shine 7s linear infinite; padding-bottom: .08em; }
 @keyframes film-shine { to { background-position: -240% 0; } }
 html[lang="ta"] .film h1, html[lang="ta"] .film-copy h2 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.2; letter-spacing: 0; }
-.film-lead { font-size: 1.08rem; color: #cfdcf5; max-width: 34em; }
+.film-lead { font-size: 1.08rem; color: #afe8cb; max-width: 34em; }
 .film .hero-ctas { margin: 26px 0 0; }
 .film .status-pill { background: rgb(23 163 90 / 20%); color: #b8f5d3; border-color: rgb(159 220 185 / 40%); }
 .film .status-pill.closed { background: rgb(214 58 58 / 22%); color: #ffd0d0; border-color: rgb(241 179 179 / 40%); }
@@ -67,11 +67,11 @@ html[lang="ta"] .film h1, html[lang="ta"] .film-copy h2 { font-size: clamp(2rem,
 .film-list li { padding: 13px 0; font-size: 1.12rem; color: #fff; border-bottom: 1px solid rgb(255 255 255 / 15%); }
 .film-last { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
 .film-last .film-copy h2 { font-size: clamp(2.2rem, 4.6vw, 4rem); }
-.film-last .hero-points { color: #eaf1ff; }
+.film-last .hero-points { color: #dff6eb; }
 .film .doctor-card { color: var(--ink); }
 .film .hero-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-weight: 600; }
 .film .hero-points li { display: flex; align-items: center; gap: 10px; }
-.film .hero-points .ic { width: 20px; height: 20px; color: var(--navy-ink); background: var(--gold); border-radius: 50%; padding: 4px; stroke-width: 3.2; }
+.film .hero-points .ic { width: 20px; height: 20px; color: var(--navy-ink); background: var(--leaf); border-radius: 50%; padding: 4px; stroke-width: 3.2; }
 
 /* ---- Rail (jump to a part) and the scroll hint */
 .film-rail, .film-more { display: none; }
@@ -82,9 +82,9 @@ html[lang="ta"] .film h1, html[lang="ta"] .film-copy h2 { font-size: clamp(2rem,
 .film-rail button:focus-visible, .film-more:focus-visible { outline: 3px solid #fff; border-radius: 8px; }
 .film-on .film-more {
   position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
-  padding: 8px 16px; border: 0; background: none; color: #dfe9ff; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer;
+  padding: 8px 16px; border: 0; background: none; color: #cdf1df; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer;
 }
-.film-more::after { content: ""; width: 9px; height: 9px; border: solid #ffcd3c; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); animation: film-nod 1.6s ease-in-out infinite; }
+.film-more::after { content: ""; width: 9px; height: 9px; border: solid #9ce590; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); animation: film-nod 1.6s ease-in-out infinite; }
 @keyframes film-nod { 50% { transform: translateY(5px) rotate(45deg); } }
 
 .film > .quick { margin-top: 20px; }
