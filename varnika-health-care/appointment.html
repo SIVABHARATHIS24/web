@@ -21,8 +21,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=12">
-  <link rel="stylesheet" href="css/fx.css?v=12">
+  <link rel="stylesheet" href="css/styles.css?v=13">
+  <link rel="stylesheet" href="css/fx.css?v=13">
 </head>
 <body data-page="appointment">
   <a class="skip-link" href="#main" data-i18n="c.skip">Skip to content</a>
@@ -141,7 +141,11 @@
 
               <div class="pay-box" id="pay-box" hidden>
                 <h3 class="pay-title"><span data-i18n="pay.title">Pay the OPD fee to book</span> <span class="pay-amount" id="pay-amount"></span></h3>
-                <ol class="pay-steps">
+                <div id="pay-online" hidden>
+                  <button class="btn btn-gold btn-block" type="button" id="pay-rzp"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> <span></span></button>
+                  <p class="muted" data-i18n="pay.rzp">UPI (GPay / PhonePe / Paytm), card or net banking, through Razorpay. Your booking is confirmed as soon as the payment is done.</p>
+                </div>
+                <ol class="pay-steps" id="pay-steps">
                   <li id="pay-step1">
                     <strong data-i18n="pay.s1">Pay with any UPI app</strong>
                     <div class="pay-row">
@@ -242,11 +246,11 @@
   </main>
 
   <div data-include="footer"></div>
-  <script src="js/data.js?v=12"></script>
-  <script src="js/i18n.js?v=12"></script>
-  <script src="js/vendor/qrcode.min.js?v=12"></script>
-  <script src="js/booking-api.js?v=12"></script>
-  <script src="js/main.js?v=12"></script>
-  <script src="js/fx.js?v=12"></script>
+  <script src="js/data.js?v=13"></script>
+  <script src="js/i18n.js?v=13"></script>
+  <script src="js/vendor/qrcode.min.js?v=13"></script>
+  <script src="js/booking-api.js?v=13"></script>
+  <script src="js/main.js?v=13"></script>
+  <script src="js/fx.js?v=13"></script>
 </body>
 </html>

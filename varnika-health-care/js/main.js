@@ -485,6 +485,7 @@
     const api = window.BookingAPI;
     const service = { online: false, closed: false, lastDate: null, closedDays: [] };
     const upi = { fee: 0, id: null, name: null }; // the hospital's UPI, when it takes an online fee
+    let gateway = false; // true = the fee is paid by Razorpay (update 43), not by UPI ID + UTR
     const taken = {}; // date -> Set of "HH:MM" that are full or past
     const useOnline = () => service.online && !service.closed;
     if (api) {
@@ -495,8 +496,9 @@
         service.lastDate = o.last_date || null;
         if (Array.isArray(o.closed_days)) service.closedDays = o.closed_days;
         if (o.fee > 0 && o.upi_id) Object.assign(upi, { fee: o.fee, id: o.upi_id, name: o.upi_name || SITE.name });
+        gateway = o.razorpay === true;
         renderMine();
-        drawPayment();
+        drawSuccess();
         if (state.step === 3) show();
         syncStatus();
         $("#booking-closed").hidden = !service.closed;
@@ -817,6 +819,7 @@
     // "due" (not paid) -> "checking" (UTR sent) -> "ok" (confirmed). "none" = no fee.
     function payState(a) {
       if (!(a.fee > 0)) return "none";
+      if (a.payStatus === "verified" && a.status === "requested") return "review"; // paid, but reception has to give a date
       if (a.payStatus === "verified" || a.status === "confirmed" || a.status === "registered") return "ok";
       if (a.status === "cancelled") return "cancelled";
       return a.payStatus === "submitted" ? "checking" : "due";
@@ -856,7 +859,7 @@
       const msg = `Hello ${SITE.name}, I would like an appointment.\n\nPatient: ${appt.name} (${data.age} yrs, ${data.gender})\nMobile: ${data.phone}${data.address ? "\nVillage / town: " + data.address : ""}\nReason: ${appt.reason}\nPreferred: ${prettyDateEn(appt.date)} at ${fmtTime(appt.time)}${data.notes ? "\nDetails: " + data.notes : ""}`;
       const over = pay === "due" && holdOver(appt);
       $("#success-title").textContent = !sent ? t("titleReady")
-        : pay === "due" ? t(over ? "titleOver" : "titleDue", { fee: appt.fee }) : t({ checking: "titleChecking", ok: "titleOk", cancelled: "titleCancelled" }[pay] || "titleSent");
+        : pay === "due" ? t(over ? "titleOver" : "titleDue", { fee: appt.fee }) : t({ checking: "titleChecking", ok: "titleOk", cancelled: "titleCancelled", review: "titleReview" }[pay] || "titleSent");
       root.querySelector(".success").dataset.state = sent ? pay : "unsent";
       $("#success-tick use").setAttribute("href", booked ? "#i-check" : "#i-alert");
       // No booking number (and no calendar entry or print) before it is a booking.
@@ -865,7 +868,7 @@
       $$(".visit-tips", root).forEach((el) => { el.hidden = sent && !booked; });
       const note = $("#success-pay");
       note.hidden = pay !== "due";
-      note.textContent = pay !== "due" ? "" : over ? t("holdOver") : appt.holdUntil ? t("holdUntil", { time: clockTime(appt.holdUntil) }) : t("holdPlain");
+      note.textContent = pay !== "due" ? "" : over ? t(gateway ? "holdOverOnline" : "holdOver") : appt.holdUntil ? t("holdUntil", { time: clockTime(appt.holdUntil) }) : t("holdPlain");
       $("#success-sent").hidden = !(sent && pay === "none");
       $("#success-unsent").hidden = sent;
       $("#success-ref").textContent = appt.ref;
@@ -889,6 +892,9 @@
       if (a.payStatus === "rejected" && payError.hidden) showPayError(t("payNotFound"));
       // The time is no longer kept: do not take money for it, but someone who already paid can send the UTR.
       $("#pay-step1").hidden = holdOver(a);
+      $("#pay-steps").hidden = gateway;
+      $("#pay-online").hidden = !gateway || holdOver(a);
+      if (!paying) $("span", $("#pay-rzp")).textContent = t("payNow", { fee: a.fee });
       const phone = String(a.phone || last.data.phone || "").replace(/\D/g, "").slice(-10);
       const link = `upi://pay?pa=${encodeURIComponent(upi.id)}&pn=${encodeURIComponent(upi.name)}&am=${a.fee}.00&cu=INR&tn=${encodeURIComponent("OPD " + phone)}`;
       $("#pay-amount").textContent = `₹${a.fee}`;
@@ -904,6 +910,84 @@
         qrBox.dataset.link = link;
       }
     }
+
+    // Razorpay Standard Checkout: our server makes the order (it knows the fee), Razorpay's window
+    // takes the money, our server checks the signature. Nothing is "booked" on the browser's word.
+    let paying = false;
+    function loadRazorpay() {
+      if (window.Razorpay) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://checkout.razorpay.com/v1/checkout.js";
+        s.onload = () => (window.Razorpay ? resolve() : reject(new Error("Razorpay")));
+        s.onerror = () => { s.remove(); reject(new Error("Razorpay")); };
+        document.head.appendChild(s);
+      });
+    }
+    function setPaying(on, label) {
+      paying = on;
+      const btn = $("#pay-rzp");
+      btn.disabled = on;
+      if (label) $("span", btn).textContent = t(label);
+      if (!on) drawPayment();
+    }
+    // The server has booked it: show that on this phone.
+    function paid(a, r) {
+      const now = { status: r.status, payStatus: r.payment_status, holdUntil: null };
+      Object.assign(a, now);
+      store.set("vhc-appointments", store.get("vhc-appointments", []).map((x) => (x.ref === a.ref ? { ...x, ...now } : x)));
+      showPayError("");
+      drawSuccess();
+      renderMine();
+      scrollToTop();
+    }
+    async function verify(a, answer) {
+      setPaying(true, "payVerifying");
+      let r = null;
+      for (let i = 0; i < 3 && !(r && r.ok); i++) {
+        if (i) await new Promise((done) => setTimeout(done, 2000));
+        try { r = await api.verifyPayment(answer); } catch { r = null; }
+      }
+      setPaying(false);
+      if (r && r.ok) { paid(a, r); return; }
+      showPayError(t("payWait"));
+      syncStatus([a.ref]);
+    }
+    $("#pay-rzp").addEventListener("click", async () => {
+      if (!last || paying) return;
+      const a = last.appt;
+      const phone = String(a.phone || last.data.phone || "").replace(/\D/g, "").slice(-10);
+      showPayError("");
+      setPaying(true, "payOpening");
+      let order = null;
+      try {
+        [order] = await Promise.all([api.createOrder(a.ref, phone), loadRazorpay()]);
+      } catch { order = null; }
+      if (order && order.paid) { setPaying(false); paid(a, order); return; }
+      if (!order || !order.ok || !order.order_id) {
+        setPaying(false);
+        await syncStatus([a.ref]);
+        if (payState(a) === "due" && !holdOver(a)) showPayError(order && order.error === "hold_over" ? t("holdOverOnline") : t("payNoStart"));
+        return;
+      }
+      let answered = false;
+      const box = new window.Razorpay({
+        key: order.key_id, order_id: order.order_id, amount: order.amount, currency: order.currency,
+        name: SITE.name, description: "OPD fee", prefill: { contact: "+91" + phone },
+        theme: { color: "#0e2a5c" },
+        timeout: order.seconds, // the window closes when the time is no longer kept
+        handler: (answer) => { answered = true; verify(a, answer); },
+        modal: { ondismiss: () => {
+          if (answered) return;
+          setPaying(false);
+          showPayError(t("payClosed"));
+          syncStatus([a.ref]); // paid in the UPI app but closed here: Razorpay tells the server itself
+        } },
+      });
+      // Razorpay's window stays open for another try.
+      box.on("payment.failed", () => showPayError(t("payDeclined")));
+      box.open();
+    });
     $("#pay-copy").addEventListener("click", () => {
       if (navigator.clipboard) navigator.clipboard.writeText(upi.id).then(() => toast(t("copied")), () => undefined);
     });
@@ -949,10 +1033,10 @@
       const due = (a) => a.sent && payState(a) === "due";
       const canPay = (a) => due(a) && upi.id && !holdOver(a);
       const ref = (a) => (a.sent && ["none", "ok"].includes(payState(a)) ? ` · ${escapeHtml(a.ref)}` : "");
-      const tag = (a) => (!a.sent ? "" : t({ none: "sentTag", due: "payDue", checking: "payChecking", ok: "payOk", cancelled: "payCancelled" }[payState(a)]));
+      const tag = (a) => (!a.sent ? "" : t({ none: "sentTag", due: "payDue", checking: "payChecking", ok: "payOk", cancelled: "payCancelled", review: "payReview" }[payState(a)]));
       wrap.innerHTML = list.map((a) => `<div class="appt-row${a.sent ? " sent" : ""}${due(a) ? " due" : ""}">
         <div class="info"><strong>${prettyDate(a.date)} · ${fmtTime(a.time)}</strong><small>${escapeHtml(a.name)} · ${escapeHtml(a.reason)}${ref(a)}${tag(a)}</small>
-          ${due(a) && upi.id ? `<button class="btn btn-gold btn-sm pay-again" type="button" data-pay="${escapeHtml(a.ref)}">${canPay(a) ? t("payNow", { fee: a.fee }) : t("paySendUtr")}</button>` : ""}</div>
+          ${due(a) && upi.id && (!gateway || canPay(a)) ? `<button class="btn btn-gold btn-sm pay-again" type="button" data-pay="${escapeHtml(a.ref)}">${canPay(a) ? t("payNow", { fee: a.fee }) : t("paySendUtr")}</button>` : ""}</div>
         <button class="icon-btn" type="button" data-cancel="${escapeHtml(a.ref)}" aria-label="${t("remove")} ${escapeHtml(a.name)}">${icon("trash")}</button>
       </div>`).join("");
     }

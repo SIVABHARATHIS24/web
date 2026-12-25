@@ -30,6 +30,22 @@
     }
   }
 
+  // The fee by Razorpay (update 43). Answers { ok, error } also when the service says no;
+  // throws only when there is no answer at all.
+  async function pay(action, body) {
+    if (!cfg.url) throw new Error("Online booking is not set up");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    try {
+      const res = await fetch(`${cfg.url}/functions/v1/opd-razorpay/${action}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal,
+      });
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   window.BookingAPI = {
     // { accepting, today, last_date, first_slot, last_slot, slot_minutes, timezone }
     options: () => rpc("website_booking_options", {}),
@@ -50,6 +66,12 @@
     nearby: () => rpc("website_places_nearby", {}, 10000),
     // The patient paid the OPD fee by UPI: { ok: true, payment_status } or { ok: false, error, message }
     submitPayment: (ref, phone, utr) => rpc("website_submit_payment", { ref, phone, utr }, 20000),
+    // { ok, order_id, amount (paise), currency, key_id, seconds } or { ok, paid: true, .. } or { ok: false, error }
+    createOrder: (ref, phone) => pay("create-order", { ref, phone }),
+    // What Razorpay's window gave back; the hospital's server checks it: { ok, status, payment_status }
+    verifyPayment: (r) => pay("verify-payment", {
+      razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature,
+    }),
     // Paid / being checked / confirmed (update 41): { ok: true, status, payment_status, preferred_date, preferred_time, hold_until }
     status: (ref, phone) => rpc("website_booking_status", { ref, phone }, 10000),
     // The doctor's posts (update 23): [{ id, kind, title, title_ta, body, body_ta, photos, video_id, date, popup, pinned }]

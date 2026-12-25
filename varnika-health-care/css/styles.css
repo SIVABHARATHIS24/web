@@ -469,8 +469,9 @@ html[lang="ta"] .summary dt { text-transform: none; letter-spacing: 0; }
 /* Pay first: amber = not booked yet, blue = being checked, green = booked. */
 .success[data-state="due"] .success-tick, .success[data-state="unsent"] .success-tick, .success[data-state="cancelled"] .success-tick { background: #c2410c; }
 .success[data-state="due"] h2, .success[data-state="unsent"] h2, .success[data-state="cancelled"] h2 { color: #b42318; }
-.success[data-state="checking"] .success-tick { background: #1d4ed8; }
-.success[data-state="checking"] h2 { color: #1d4ed8; }
+#pay-online p { margin: 14px 0 0; }
+.success[data-state="checking"] .success-tick, .success[data-state="review"] .success-tick { background: #1d4ed8; }
+.success[data-state="checking"] h2, .success[data-state="review"] h2 { color: #1d4ed8; }
 #success-pay { font-weight: 600; color: #9a3412; }
 .success-note { max-width: 520px; margin: 0 auto 6px; color: var(--muted); }
 /* UPI fee: gold = pay, green = sent */
